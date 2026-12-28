@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../favicon-32x32.png"><title>A festa do sítio · ACKER PLAY</title><style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#aae0e5 0%,#fff2be 62%,#adc978 62%,#659b66);min-height:100vh;display:grid;place-items:center;color:#214638;font:600 clamp(17px,2.6vh,34px) Arial,sans-serif}
+form{width:min(94vw,29em);text-align:center;background:#fff9e8;border:.28em solid white;border-radius:2em;padding:1.8em 1.5em;box-shadow:0 .5em 0 #244d361f}h1{font:900 2.3em Georgia,serif;margin:.25em 0;color:#205343}small{letter-spacing:.12em;color:#934726}p{margin:.75em auto;line-height:1.4}input,button{font:inherit;color:inherit;padding:.64em .74em;border-radius:.8em}#key{font-size:1.5em;width:100%;text-align:center;border:.12em solid #9bb999;background:white;letter-spacing:.12em}button{color:white;background:#20644d;border:none;cursor:pointer;margin:.3em .1em}label{display:block;margin:.85em auto;font-size:.87em}input[type=checkbox]{width:1.1em;height:1.1em;vertical-align:middle}a{color:inherit;font-size:.84em}*:focus-visible{outline:.18em solid #f59b26;outline-offset:.1em}#note{font-size:.9em;color:#6e4422}
+</style></head><body><form id="entry"><small>ACKER PLAY &nbsp; / &nbsp; FAMÍLIA</small><h1>A festa do sítio</h1>
+<p>Digite a senha da família</p><input type="text" inputmode="numeric" placeholder="0000 0000" aria-label="Senha da família" autocomplete="off" maxlength="40" id="key" required>
+<label><input type="checkbox" id="save" checked> Lembrar neste aparelho pessoal</label>
+<button>Abrir o jogo</button><p id="note" role="status">São 8 números. Só precisa digitar uma vez em cada aparelho.</p>
+<a href="../?lista=testes">Voltar ao ACKER PLAY</a></form>
+<script>
+(async()=>{
+ const id='sitio-familia-v1',f=document.querySelector('form'),field=document.getElementById('key'),note=document.getElementById('note'),save=document.getElementById('save');
+ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ let data;
+ f.onsubmit=async e=>{
+  e.preventDefault();if(f.busy)return;
+  if(!crypto.subtle){note.textContent='Este navegador precisa de HTTPS e Web Crypto.';return}
+  f.busy=true;note.textContent='Abrindo o sítio…';
+  try{
+   if(!data){const r=await fetch('jogo.dat?v=d9a9952a47604f504420969f',{cache:'no-cache'});if(!r.ok)throw Error('rede');data=await r.json()}
+   const pass=field.value.replace(/[\s-]/g,'').toUpperCase();
+   const ik=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:310000,salt:bytes(data.s)},ik,{name:'AES-GCM',length:256},false,['decrypt']);
+   const buffer=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(data.i)},key,bytes(data.d));
+   const payload=JSON.parse(new TextDecoder().decode(buffer));
+   try{if(save.checked)localStorage.setItem(id,pass);else localStorage.removeItem(id)}catch{}
+   const doc=new DOMParser().parseFromString(payload.html,'text/html');
+   for(const node of doc.querySelectorAll('script,link[rel=stylesheet]'))node.remove();
+   document.head.replaceChildren(...Array.from(doc.head.children));
+   const style=document.createElement('style');style.textContent=payload.css;document.head.append(style);
+   const voice=doc.querySelector('#voice');voice.removeAttribute('src');
+   document.body.replaceChildren(...Array.from(doc.body.children));
+   window.sounds={};for(const [name,b] of Object.entries(payload.sounds))window.sounds[name]=URL.createObjectURL(new Blob([bytes(b)],{type:'audio/mpeg'}));
+   const reset=document.createElement('button');reset.textContent='Bloquear';
+   reset.onclick=()=>{try{localStorage.removeItem(id)}catch{}location.reload()};
+   document.querySelector(location.search.includes('sala=')||location.search.includes('controle')?'footer':'nav').append(reset);
+   for(const js of payload.scripts){const script=document.createElement('script');script.textContent=js;document.body.append(script)}
+  }catch(err){note.textContent=err.name==='OperationError'?'Senha errada. Confira os números e tente de novo.':'Não foi possível carregar o jogo. Confira a internet e atualize a página.';field.select();f.busy=false}
+ };
+ let saved='';try{saved=localStorage.getItem(id)}catch{}
+ if(saved){save.checked=true;field.value=saved;f.onsubmit({preventDefault(){}})}else field.focus()
+})();
+</script></body></html>
