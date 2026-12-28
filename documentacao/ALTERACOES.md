@@ -1,5 +1,10 @@
 # Registro de alterações
 
+## 28/12/2026 — A Festa do Sítio v3: jogo por movimento com senha (Claude)
+
+- Pacote fechado em `jogo-sitio/`, publicado em `sitio/`, na pasta "Jogos testes". Abre só com a senha da família, que não fica no repositório.
+- TV + celular como câmera (sala com QR). Conferido só em simulação no PC. Falta teste com criança, S25 e TV LG.
+
 ## 21/11/2026 — Kart Acker TV v2.0: multiplayer TV + celulares (Claude)
 Pedido do Jacson: adaptar o kart 3D (feito pelo Gemini) para jogar com a TV "sendo alguma coisa legal no jogo", sem certeza se tela dividida seria bom; analisar, fazer e publicar. E guardar o kart no projeto dos jogos.
 - **Jogo em `jogo-kart/`**, publicado em `kart/`, na pasta "Jogos testes" da central.

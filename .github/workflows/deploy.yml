@@ -143,6 +143,8 @@ jobs:
           mkdir -p _site/kart
           cp -r jogo-kart/dist/* _site/kart/
           cp -r jogo-kart/arte _site/kart/
+          mkdir -p _site/sitio
+          cp -r jogo-sitio/index.html jogo-sitio/jogo.dat jogo-sitio/arte _site/sitio/
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
