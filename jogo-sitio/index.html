@@ -17,7 +17,7 @@ form{width:min(94vw,29em);text-align:center;background:#fff9e8;border:.28em soli
   if(!crypto.subtle){note.textContent='Este navegador precisa de HTTPS e Web Crypto.';return}
   f.busy=true;note.textContent='Abrindo o sítio…';
   try{
-   if(!data){const r=await fetch('jogo.dat?v=6d737eae74641c270251e57d',{cache:'no-cache'});if(!r.ok)throw Error('rede');data=await r.json()}
+   if(!data){const r=await fetch('jogo.dat?v=a68f31060a45bc909004d26c',{cache:'no-cache'});if(!r.ok)throw Error('rede');data=await r.json()}
    const pass=field.value.replace(/[\s-]/g,'').toUpperCase();
    const ik=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:310000,salt:bytes(data.s)},ik,{name:'AES-GCM',length:256},false,['decrypt']);
