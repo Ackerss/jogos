@@ -1,5 +1,13 @@
 # Registro de alterações
 
+## 29/12/2026 — A Festa do Sítio v5: revisão independente antes do novo teste (Claude)
+Pedido do Jacson: revisar o jogo todo como se uma criança fosse usar (facilidade, diversão, movimentos que podem não pegar, vontade de continuar) antes de testar de novo.
+- **Defeito corrigido:** com o braço cruzado na frente do corpo, a câmera perdia a mão e a comida caía sem parar. No teste com boneco, a última etapa da v4 travava (14 pegadas, nenhuma entregue em 30 s). Agora a comida não cai, pode trocar de mão e chega à boca.
+- **Cada etapa usa a mão de um jeito:** puxar cenoura da terra, colher maçã, dar banho na porquinha (esfregar a lama), pegar no ar a banana que escapa do macaco, escolher quem come o quê e estourar balões na festa. Antes eram 17 vezes a mesma ação.
+- **Vontade de continuar:** fila de amigos no alto mostra quanto falta para a festa; bichinhos riem com cócegas; depois da festa anoitece e a ordem muda.
+- **Ajudas:** maçã fora do alcance desce; aviso falado quando a criança chega perto demais da câmera; o jogo prefere a criança ao adulto sentado atrás; tocar na criança na imagem do celular escolhe quem joga.
+- **Testado pela IA:** 22 testes de regras; reconhecimento em 197 fotos públicas de crianças (posição da mão certa em cerca de 8 de cada 10); todas as etapas jogadas com um boneco na câmera; TV e celular em páginas separadas. **Falta o teste com criança, S25 e TV LG.**
+
 ## 28/12/2026 — A Festa do Sítio v4: pegar a comida com a mão (Claude)
 Pedido do Jacson depois de testar a v3 com a filha: tirar a escolha de frutas inclinando o corpo; a criança pega com a mão a comida caída no chão e leva até a boca do bichinho; começar sozinho vendo só meio corpo, sem usar o controle toda hora.
 - **Jogo novo no mesmo endereço (`sitio/`) e com a mesma senha.** Uma menina na TV repete os braços da criança o tempo todo. 5 etapas (chão, árvore, banana caindo, dois bichinhos de cada vez) e a festa no fim.
