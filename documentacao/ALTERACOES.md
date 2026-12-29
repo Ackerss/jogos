@@ -1,5 +1,12 @@
 # Registro de alterações
 
+## 28/12/2026 — A Festa do Sítio v4: pegar a comida com a mão (Claude)
+Pedido do Jacson depois de testar a v3 com a filha: tirar a escolha de frutas inclinando o corpo; a criança pega com a mão a comida caída no chão e leva até a boca do bichinho; começar sozinho vendo só meio corpo, sem usar o controle toda hora.
+- **Jogo novo no mesmo endereço (`sitio/`) e com a mesma senha.** Uma menina na TV repete os braços da criança o tempo todo. 5 etapas (chão, árvore, banana caindo, dois bichinhos de cada vez) e a festa no fim.
+- **Começa sozinho** quando a câmera vê a criança da cintura para cima. Sem calibrar, sem níveis, sem menu.
+- **Menos atraso:** o celular manda a posição direto para a TV pela rede da casa (WebRTC); se não der, vai pela sala, como antes.
+- **Testado pela IA em navegador, com um boneco desenhado na câmera:** 12 testes de regras; partida por câmera em todas as etapas até a festa; atraso perto de 0,15 s na ligação direta e 0,4 s pela sala. **Falta o teste com criança, S25 e TV LG.**
+
 ## 28/12/2026 — A Festa do Sítio v3: jogo por movimento com senha (Claude)
 
 - Pacote fechado em `jogo-sitio/`, publicado em `sitio/`, na pasta "Jogos testes". Abre só com a senha da família, que não fica no repositório.
