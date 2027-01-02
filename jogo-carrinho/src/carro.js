@@ -1,0 +1,68 @@
+// O carrinho de vime e quem vai dentro. O piloto copia o tronco e os braços de quem está na frente da câmera.
+import * as T from 'three';
+import { padrao, liga } from './mats.js';
+import { modelo } from './mundo.js';
+import { pinta, mover, junta, texLuz } from './enfeites.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.max(a, Math.min(b, v)), Y = V(0, 1, 0);
+const esf = (r, a = 28, b = 20) => new T.SphereGeometry(r, a, b), cap = (r, h) => new T.CapsuleGeometry(r, h, 8, 18);
+const PILOTOS = [{ jaq: '#e23b3b', det: '#ffffff', cab: '#5a3218', capa: '#ffd23a', rabo: 1, pele: '#f0b892' }, { jaq: '#1f74c9', det: '#ffe06a', cab: '#2c1a10', capa: '#f4f6fa', rabo: 0, pele: '#e5a780' }];
+
+function criaPiloto(c) {
+  const g = new T.Group(), tr = new T.Group(), cab = new T.Group(); g.add(tr); tr.add(cab);
+  const mj = padrao({ color: c.jaq, roughness: .55 }), mp = padrao({ color: c.pele, roughness: .6 }), mc = padrao({ color: c.capa, roughness: .18, metalness: .05 }), ml = padrao({ color: '#3a2b22', roughness: .7 }), mk = padrao({ color: c.cab, roughness: .55 }), md = padrao({ color: c.det, roughness: .5 });
+  const add = (p, ge, m, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(ge, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); o.castShadow = true; p.add(o); return o; };
+  add(tr, cap(.27, .34), mj, 0, .34, 0, 1.12, 1, .82); add(tr, new T.TorusGeometry(.2, .075, 10, 26), md, 0, .68, 0, 1.15, 1, 1, 1.57); // gola
+  add(tr, new T.BoxGeometry(.36, .44, .16), padrao({ color: c.rabo ? '#8d4bd0' : '#39424f', roughness: .7 }), 0, .36, -.28); add(tr, new T.BoxGeometry(.24, .15, .06), md, 0, .28, -.375);
+  const es = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832 + 1.5708, r = i % 2 ? .045 : .1; es[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } add(tr, new T.ExtrudeGeometry(es, { depth: .02, bevelEnabled: false }), padrao({ color: '#ffcf33', roughness: .4, emissive: '#7a4d00' }), 0, .47, -.385);
+  cab.position.y = .74; add(cab, cap(.1, .1), mp, 0, .02, 0); add(cab, esf(.33), mp, 0, .32, .02, 1, 1.02, .98); // cabeça
+  // capacete: casco, faixa, aba e óculos
+  const casco = new T.SphereGeometry(.385, 32, 22, 0, 6.2832, 0, 1.72); add(cab, casco, mc, 0, .36, -.02, 1, 1, 1.04, -.16); add(cab, new T.TorusGeometry(.386, .028, 8, 44), md, 0, .34, -.02, 1, 1.04, 1, 1.41);
+  for (const x of [-.13, 0, .13]) add(cab, new T.TorusGeometry(.392, .02, 6, 30, 2.7), x ? md : mj, x, .36, -.02, 1, 1, 1, 0, 1.5708, 0).rotation.set(0, 1.5708, .2);
+  add(cab, new T.TorusGeometry(.345, .035, 8, 36), ml, 0, .33, 0, 1, 1, 1, 1.45); for (const s of [-1, 1]) { add(cab, new T.TorusGeometry(.105, .03, 10, 22), ml, s * .125, .4, .3, 1, 1, 1, -.1, s * .3); add(cab, esf(.098, 18, 12), padrao({ color: '#bfeaff', roughness: .05, metalness: .1, emissive: '#16384a' }), s * .125, .4, .285, 1, 1, .45, -.1, s * .3); add(cab, esf(.034, 12, 8), padrao({ color: '#22140c', roughness: .2 }), s * .11, .39, .325); add(cab, esf(.05, 12, 8), padrao({ color: '#ff9c8c', roughness: .7 }), s * .19, .235, .265, 1, .7, .4); add(cab, cap(.022, .2), mk, s * .29, .16, .12, 1.6, 1, 1.4, .1, 0, s * .1); }
+  add(cab, new T.TorusGeometry(.085, .018, 8, 20, 2.6), padrao({ color: '#a33636' }), 0, .25, .315, 1, 1, 1, -.15, 0, 3.41); add(cab, esf(.035, 12, 8), mp, 0, .3, .345);
+  // rabo de cavalo que balança
+  const rabo = []; if (c.rabo) { let pai = cab; for (let i = 0; i < 5; i++) { const o = new T.Group(); o.position.set(0, i ? -.13 : .17, i ? -.02 : -.36); pai.add(o); add(o, esf(.1 - i * .012, 14, 10), mk, 0, -.06, 0, 1, 1.25, 1); if (!i) add(o, new T.TorusGeometry(.065, .032, 8, 18), md, 0, .02, 0, 1, 1, 1, 1.2); rabo.push(o); pai = o; } }
+  // braços: ombro, cotovelo, mão
+  const br = [0, 1].map(i => { const a = add(tr, cap(.092, .24), mj), b = add(tr, cap(.08, .2), mj), m = add(tr, esf(.115, 18, 14), padrao({ color: '#ffffff', roughness: .6 }), 0, 0, 0, 1, 1.1, .9), p = add(tr, new T.TorusGeometry(.088, .03, 8, 18), md); return { a, b, m, p, h: V(i ? -.3 : .3, .1, .4), lado: i ? -1 : 1 }; });
+  const o = V(), h = V(), e = V(), d = V(), q = V(), L1 = .36, L2 = .36; let vx = 0, rx = 0, ry = 0, al = 0;
+  const osso = (m, a, b) => { d.subVectors(b, a); const l = d.length(); m.position.addVectors(a, b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(Y, d.divideScalar(l || 1)); };
+  return { g, tr, cab, // pose: {x inclina, maos:[[x,y] em ombros], baixo}, tudo já suave
+    move(p, dt, fis) {
+      const k = 1 - Math.exp(-dt * 16); rx += (-p.x * .52 - rx) * k; tr.rotation.z = -rx; al += ((p.baixo || 0) - al) * k; tr.rotation.x = .06 + al * .75 + fis.acel * .05; tr.position.y = -al * .22; tr.position.x = -p.x * .1; cab.rotation.z = rx * .55; cab.rotation.y = -p.x * .3; cab.rotation.x = -.05 - al * .5 - fis.vert * .05;
+      br.forEach((b, i) => { const m = p.maos?.[i]; o.set(b.lado * .31, .6, 0); if (m) { let x = -m.x * .44, y = -m.y * .44; const l = Math.hypot(x, y), mx = .7; if (l > mx) { x *= mx / l; y *= mx / l; } h.set(o.x + x, o.y + y, Math.sqrt(Math.max(0, .46 - x * x - y * y)) * (y > 0 ? .35 : .75) + .02); } else h.set(b.lado * .24, .22, .5); b.h.lerp(h, 1 - Math.exp(-dt * 20)); h.copy(b.h);
+        d.subVectors(h, o); const D = lim(d.length(), .08, L1 + L2 - .01); d.normalize(); h.copy(o).addScaledVector(d, D); const a = D / 2, H = Math.sqrt(Math.max(0, L1 * L1 - a * a)); q.set(b.lado * .75, -.55, -.35); q.addScaledVector(d, -q.dot(d)).normalize(); e.copy(o).addScaledVector(d, a).addScaledVector(q, H); osso(b.a, o, e); osso(b.b, e, h); b.m.position.copy(h); b.m.quaternion.copy(b.b.quaternion); b.p.position.lerpVectors(h, e, .2); b.p.quaternion.copy(b.b.quaternion); b.p.rotateX(1.5708); });
+      if (rabo.length) { const ax = fis.vert * .5 + fis.vel * .045, az = fis.lat * .5; vx += ((ax - ry) * 60 - vx * 7) * dt; ry += vx * dt; rabo.forEach((r, i) => { r.rotation.x = lim(ry * (i ? .42 : .9) + Math.sin(fis.t * 9 - i * .8) * .05 * (1 + fis.vel * .05), -1, 1.1); r.rotation.z = lim(az * .5, -.6, .6) + Math.sin(fis.t * 6 - i) * .05; }); }
+    } };
+}
+
+export async function criaCarro() {
+  const g = new T.Group(), corpo = new T.Group(); g.add(corpo); const P = await modelo('cesto'), tab = await (await import('./mundo.js')).textura('tabua');
+  const esc = 2.5; for (const p of P) { const m = p.mat.clone(); m.color.set('#ffe2bd'); liga(m); m.side = T.DoubleSide; const o = new T.Mesh(p.geo, m); o.scale.set(esc, esc * .8, esc * 1.02); o.position.y = .5; o.castShadow = o.receiveShadow = true; o.userData.fica = true; corpo.add(o); }
+  const VC = (o = {}) => padrao({ vertexColors: true, roughness: .42, metalness: .15, ...o }), bx = (x, y, z) => new T.BoxGeometry(x, y, z), cil = (a, b, h, n = 18) => new T.CylinderGeometry(a, b, h, n), tor = (a, b, n = 28) => new T.TorusGeometry(a, b, 10, n), dims = { lx: P.dim.x * esc / 2, lz: P.dim.z * esc * 1.02 / 2, h: P.dim.y * esc * .8 }, zf = dims.lz, xl = dims.lx;
+  const chas = new T.Mesh(junta([ // chassi, para-choques, faróis, faixa
+    pinta(bx(.22, .16, zf * 2 + .5), '#b5793f', mover(.62, .44, 0)), pinta(bx(.22, .16, zf * 2 + .5), '#b5793f', mover(-.62, .44, 0)), pinta(bx(1.9, .12, .22), '#9a6433', mover(0, .42, zf * .7)), pinta(bx(1.9, .12, .22), '#9a6433', mover(0, .42, -zf * .7)),
+    pinta(cil(.05, .05, xl * 2 + .9), '#c9ced6', mover(0, .36, zf * .62, 1, 1, 1, 0, 0, 1.5708)), pinta(cil(.05, .05, xl * 2 + .9), '#c9ced6', mover(0, .36, -zf * .62, 1, 1, 1, 0, 0, 1.5708)),
+    pinta(new T.CapsuleGeometry(.11, xl * 1.7, 6, 14), '#e2352f', mover(0, .5, zf + .3, 1, 1, 1, 0, 0, 1.5708)), pinta(new T.CapsuleGeometry(.11, xl * 1.7, 6, 14), '#e2352f', mover(0, .5, -zf - .3, 1, 1, 1, 0, 0, 1.5708)),
+    ...[-1, 1].flatMap(s => [pinta(cil(.2, .16, .2, 24), '#f2c04a', mover(s * .62, .98, zf + .16, 1, 1, 1, 1.5708)), pinta(tor(.2, .035), '#f7dc8d', mover(s * .62, .98, zf + .27)), pinta(cil(.09, .09, .05, 16), '#ff4a3a', mover(s * .78, .78, -zf - .12, 1, 1, 1, 1.5708))]),
+    ...[-1, 1].flatMap(s => [pinta(cil(.022, .022, 1.5, 8), '#f4efe4', mover(s * (xl - .12), dims.h + 1.0, -zf + .1, 1, 1, 1, -.12)), pinta(esf(.05, 10, 8), '#ffcf33', mover(s * (xl - .12), dims.h + 1.76, -zf + .01))])
+  ]), VC()); chas.castShadow = true; corpo.add(chas);
+  // estepe atrás com estrela: é o que mais aparece na tela
+  const est = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832 + 1.5708, r = i % 2 ? .12 : .27; est[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } const estepe = new T.Mesh(junta([pinta(tor(.34, .105, 34), '#23262d'), pinta(cil(.3, .3, .1, 30), '#f5f1e6', mover(0, 0, 0, 1, 1, 1, 1.5708)), pinta(new T.ExtrudeGeometry(est, { depth: .05, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2 }), '#ffc21f', mover(0, 0, -.07, 1, 1, 1, 0, Math.PI))]), VC({ roughness: .35, side: T.DoubleSide })); estepe.position.set(0, 1.02, -zf - .2); estepe.castShadow = true; corpo.add(estepe);
+  // bandeirinhas
+  const bg = new T.PlaneGeometry(.62, .34, 10, 2).translate(-.31, 0, 0), band = [-1, 1].map(s => { const p = bg.clone(), A = p.attributes.position; for (let i = 0; i < A.count; i++) A.setY(i, A.getY(i) * (1 + A.getX(i) * 1.45)); const m = new T.Mesh(p, padrao({ color: s > 0 ? '#ff5f9a' : '#26c0d3', side: T.DoubleSide, roughness: .8 })); m.position.set(s * (xl - .12), dims.h + 1.55, -zf + .03); m.rotation.y = -1.5708; corpo.add(m); m.userData.b = p.attributes.position.clone(); return m; });
+  // rodas
+  const rg = junta([pinta(tor(.27, .1, 26), '#22252b', mover(0, 0, 0, 1, 1, 1.5)), pinta(cil(.2, .2, .12, 20), '#e2352f', mover(0, 0, 0, 1, 1, 1, 1.5708)), pinta(cil(.07, .07, .2, 14), '#ffd65a', mover(0, 0, 0, 1, 1, 1, 1.5708)), ...[0, 1, 2, 3].map(i => pinta(bx(.05, .38, .14), '#ffffff', mover(0, 0, 0, 1, 1, 1, 0, 0, i * .7854)))]).applyMatrix4(mover(0, 0, 0, 1, 1, 1, 0, 1.5708)), rm = VC({ roughness: .5 });
+  const rodas = []; for (const x of [-1, 1]) for (const z of [-1, 1]) { const r = new T.Mesh(rg, rm); r.position.set(x * (xl + .33), .37, z * zf * .62); r.castShadow = true; g.add(r); rodas.push(r); }
+  // asas de pano que abrem quando os braços sobem
+  const asas = [-1, 1].map(s => { const a = new T.Group(), n = 7, pos = [], cor = [], id = [], c1 = new T.Color('#ff4f5e'), c2 = new T.Color('#fff4dc'), W = 2.7; for (let i = 0; i <= n * 4; i++) { const u = i / (n * 4), x = u * W, be = 1 - u * u * .55, y = Math.sin(u * 2.2) * .5; const re = .12 * Math.abs(Math.sin(u * n * Math.PI)); for (let j = 0; j <= 6; j++) { const v = j / 6; pos.push(x, y - v * v * .22 - re * v, .62 - v * (1.55 * be + .15) + (v > .9 ? re * .9 : 0)); } } for (let i = 0; i < n * 4; i++) for (let j = 0; j < 6; j++) { const k = i * 7 + j, c = Math.floor(i / 4) % 2 ? c1 : c2; for (const q of [k, k + 7, k + 1, k + 1, k + 7, k + 8]) { id.push(pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]); cor.push(c.r, c.g, c.b); } }
+    const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(id, 3)); ge.setAttribute('color', new T.Float32BufferAttribute(cor, 3)); ge.computeVertexNormals(); const pa = new T.Mesh(ge, padrao({ vertexColors: true, side: T.DoubleSide, roughness: .75, emissive: '#5a1f14', emissiveIntensity: .35 })); pa.castShadow = true; const var1 = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([0, .25, .5, .75, 1].map(u => V(u * W, Math.sin(u * 2.2) * .5 + .03, .64))), 20, .045, 8), padrao({ color: '#c98d4e', roughness: .6 })); var1.castShadow = true; a.add(pa, var1); a.position.set(s * (xl - .05), dims.h + .42, .1); const b = new T.Group(); b.scale.x = s; b.add(a); a.position.x = xl - .05; corpo.add(b); return { a, s }; });
+  const farol = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([.62, .98, zf + .32, -.62, .98, zf + .32], 3)), liga(new T.PointsMaterial({ map: texLuz(), size: 1.5, color: '#fff0c0', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }))); corpo.add(farol);
+  const pil = PILOTOS.map(criaPiloto); pil.forEach(p => { p.g.position.y = .82; p.g.scale.setScalar(1.28); corpo.add(p.g); }); void tab;
+  let ab = 0, baque = 0, vb = 0, rolo = 0; const est1 = { acel: 0, vert: 0, lat: 0, vel: 0, t: 0 };
+  return { g, corpo, pil, dims, set dois(v) { pil[1].g.visible = v; pil[0].g.position.x = v ? .52 : 0; pil[1].g.position.x = -.52; const e = v ? 1.08 : 1.28; pil.forEach(p => p.g.scale.setScalar(e)); }, bate(f) { vb -= f; }, farol,
+    move(dt, t, { poses, asas: A, vel, vx, acel, vert, noite }) {
+      est1.acel = acel; est1.vert = vert; est1.lat = vx * .3; est1.vel = vel; est1.t = t; vb += (-baque * 130 - vb * 9) * dt; baque += vb * dt; corpo.position.y = baque + Math.sin(t * 31) * .006 * Math.min(1, vel / 8); corpo.rotation.z = lim(vx * .035, -.2, .2); corpo.rotation.y = lim(-vx * .035, -.25, .25); corpo.rotation.x = -acel * .012 - baque * .15; rolo += vel * dt / .36; rodas.forEach(r => r.rotation.x = rolo);
+      ab += ((A ? 1 : 0) - ab) * (1 - Math.exp(-dt * (A ? 9 : 6))); asas.forEach(({ a }) => { a.visible = ab > .03; a.scale.set(.08 + .92 * ab, .5 + .5 * ab, .5 + .5 * ab); a.rotation.z = (1 - ab) * 1.35 + Math.sin(t * 7) * .1 * ab + .1; });
+      band.forEach((m, q) => { const B = m.userData.b, A2 = m.geometry.attributes.position; for (let i = 0; i < A2.count; i++) { const x = -B.getX(i); A2.setZ(i, Math.sin(x * 9 - t * (7 + vel * .7) + q) * .1 * x * 1.8); } A2.needsUpdate = true; }); farol.material.opacity = noite ? .9 : .0; pil.forEach((p, i) => { if (p.g.visible) p.move(poses[i] || poses[0], dt, est1); });
+    } };
+}

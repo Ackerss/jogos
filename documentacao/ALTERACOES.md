@@ -1,5 +1,11 @@
 # Registro de alterações
 
+## 01/01/2027: Voa Carrinho, montanha-russa pilotada com o corpo (Claude)
+Pedido do Jacson: um jogo como o do vídeo que ele mandou (criança numa caixa pilotando com o corpo), com gráficos melhores, câmera do celular ou do notebook, narrador de corrida em português e várias pistas.
+- **Jogo novo em `jogo-carrinho/`**, publicado em `carrinho/`, na tela principal. 6 mundos, 12 pistas que vão abrindo, 104 falas, 7 músicas originais, 1 ou 2 pilotos no mesmo carrinho.
+- Inclinar dirige, braços para cima voa, abaixar passa nos arcos. Começa sozinho, não tem como perder, controle remoto funciona como reserva.
+- **Testado pela IA em navegador:** 10 testes de regras; partida inteira com uma pessoa desenhada na câmera (celular pela sala e direto, e notebook); dois pilotos; as 12 pistas abertas e terminadas; revisão independente com 16 pontos corrigidos. **Falta o teste com criança, celular e TV LG.** Ninguém ouviu ainda as músicas e a narração.
+
 ## 29/12/2026 — A Festa do Sítio v5: revisão independente antes do novo teste (Claude)
 Pedido do Jacson: revisar o jogo todo como se uma criança fosse usar (facilidade, diversão, movimentos que podem não pegar, vontade de continuar) antes de testar de novo.
 - **Defeito corrigido:** com o braço cruzado na frente do corpo, a câmera perdia a mão e a comida caía sem parar. No teste com boneco, a última etapa da v4 travava (14 pegadas, nenhuma entregue em 30 s). Agora a comida não cai, pode trocar de mão e chega à boca.

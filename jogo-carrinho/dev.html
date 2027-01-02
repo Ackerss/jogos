@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module>
+import {Cena} from './src/cena.js';import {PISTAS} from './src/pistas.js';
+const c=new Cena(document.getElementById('c'),2);c.auto=false;window.c=c;
+window.abre=async id=>{const t=performance.now();const x=await c.carrega(PISTAS.find(p=>p.id===id));await c.mostra(x);return performance.now()-t};
+window.foto=(s,o={})=>{const j=c.jogo;j.fase='indo';j.s=s;j.v=o.v??14;j.x=o.x||0;j.alt=o.alt||0;c.modo=o.modo||'corre';c.corte=true;const P=o.pose||{x:(o.x||0)/3,maos:[{x:-.35,y:1.1},{x:.35,y:1.1}]};if(o.alt)P.maos=[{x:-.6,y:-1.3},{x:.6,y:-1.3}];for(let i=0;i<(o.n||4);i++)c.quadro(o.dt||.05,{poses:[P],asas:o.alt>0,asasLivre:o.alt>0});return c.r.info.render};window.pronto=1</script>
