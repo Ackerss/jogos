@@ -1,5 +1,9 @@
 # Registro de alterações
 
+## Capas do portal · 02/01/2027
+
+- Novas artes WebP para Jogos com Câmera e Voa Carrinho. O título na parte inferior é texto do portal, separado do selo Novo. O cartão de retorno reutiliza a ilustração da categoria. A navegação e o endereço do jogo permanecem iguais.
+
 ## Voa Carrinho 2.3.1 · 02/01/2027
 
 - No menu, “Testar buzina” toca o mesmo efeito da corrida. Um analisador temporário mede o sinal isolado da buzina antes da mixagem. A indicação não mede os alto-falantes nem o volume da TV. O teste não usa o microfone. A música desligada permanece em zero.

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="./lobisomem/arte/vila-noite.webp">
-  <link rel="stylesheet" href="./portal.css">
+  <link rel="stylesheet" href="./portal.css?v=capas27">
 </head>
 <body>
   <!-- Arte de fundo do jogo escolhido (duas camadas para trocar com fade) -->
@@ -116,10 +116,10 @@
           { icone: 'relogio', texto: '≈ 2 minutos por pista' },
           { icone: 'raio', texto: 'Dirija com o corpo' }
         ],
-        resumo: 'Sente numa caixa na frente da TV e pilote uma montanha-russa com o corpo: incline para virar, levante os braços para voar e abaixe nos arcos. Não virou na curva? Bate, capota e até galinha senta no capacete! São 6 mundos e 12 pistas, com narrador de corrida.',
-        extra: 'A câmera é o celular (leia o QR da TV) ou o notebook. A imagem da câmera não sai do aparelho.',
-        capa: './carrinho/arte/capa.webp',
-        fundo: './carrinho/arte/fundo.webp',
+        resumo: 'Voe por 12 pistas em 6 mundos! Incline o corpo nas curvas, levante os dois braços para voar e um só para buzinar.',
+        extra: 'Use o celular ou a câmera do notebook. A imagem fica no aparelho.',
+        capa: './carrinho/arte/voa-capa.webp',
+        fundo: './carrinho/arte/voa-painel.webp',
         cor: '#ffc21f',
         estilo: ''
       },
@@ -388,21 +388,12 @@
         '<path d="M-120 -70h80l25 25h135a10 10 0 0 1 10 10v135a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-160a10 10 0 0 1 10-10z" fill="#2a3160"/>' +
         '<path d="M-35 20h70M-35 55h45" stroke-linecap="round"/></g>');
     }
-    // Duas crianças de braços para cima, vistas pelo celular, com bolhas em volta
-    function arteCamera(w, h) {
-      function crianca(x, y, k, cor, a) {
-        return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -6L-34 -40L' + (-44 - a) + ' -86M0 -6L34 -40L' + (44 + a) + ' -86" stroke="' + cor + '" stroke-width="21"/><path d="M0 0V74" stroke="' + cor + '" stroke-width="44"/><circle cx="' + (-44 - a) + '" cy="-90" r="13" fill="#ffe3c4"/><circle cx="' + (44 + a) + '" cy="-90" r="13" fill="#ffe3c4"/><circle cy="-56" r="31" fill="#ffe3c4"/><path d="M-11 -50q11 13 22 0" stroke="#7a3b20" stroke-width="5"/><circle cx="-11" cy="-62" r="4" fill="#2b1a12"/><circle cx="11" cy="-62" r="4" fill="#2b1a12"/><path d="M-30 -62a31 31 0 0 1 60 0q-30 -16 -60 0z" fill="#5b3017"/></g>';
-      }
-      var b = [[-92, -118, 30], [96, -128, 22], [4, -140, 17], [-118, -20, 15], [120, -30, 19], [62, 108, 12], [-70, 112, 15]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="url(#b)"/>'; }).join('');
-      return svgFundo(w, h, '#12b3c4', '#0a3f7c', '<g transform="translate(' + (w > h ? w * .74 : w / 2) + ' ' + (w > h ? h * .36 : h / 2) + ') scale(' + (Math.min(w, h) / (w > h ? 420 : 300)) + ')">' + crianca(-48, 40, .95, '#ef4a3a', 2) + crianca(56, 52, .86, '#ffc21f', -4) + b +
-        '<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M-136 -142v-30h30M136 -142v-30h-30M-136 142v30h30M136 142v30h-30"/></g></g>');
-    }
     var PASTAS = {
       camera: {
-        nome: 'Jogos com Câmera', selo: 'Novo', cor: '#37d3e6', capa: arteCamera(300, 400), fundo: arteCamera(1600, 900), primeiro: true,
+        nome: 'Jogos com Câmera', selo: 'Novo', cor: '#37d3e6', capa: './bolhas/arte/camera-capa.webp', fundo: './bolhas/arte/camera-painel.webp', primeiro: true,
         fichas: function (n) { return [{ icone: 'raio', texto: 'Jogue com o corpo' }, { icone: 'pessoas', texto: n + (n > 1 ? ' jogos' : ' jogo') }]; },
-        resumo: 'Sem controle na mão: a câmera do celular vê quem está brincando e o corpo vira o controle.',
-        extra: 'Apoie o celular deitado embaixo da TV. A imagem da câmera não sai do aparelho.'
+        resumo: 'Estoure bolhas, defenda o gol ou pilote um carrinho. Você joga com o corpo e a câmera do celular acompanha seus movimentos.',
+        extra: 'Apoie o celular deitado sob a TV. A imagem fica no aparelho.'
       },
       testes: {
         nome: 'Jogos testes', selo: '', cor: '#9aa6d8', capa: artePasta(300, 400), fundo: artePasta(1600, 900), primeiro: false,
@@ -495,13 +486,25 @@
 
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+    function tipoCapa(j) {
+      if (j.id === 'carrinho') return 'voa';
+      if (j.id === 'pasta-camera' || (j.id === 'voltar' && PASTA === 'camera')) return 'camera';
+      return '';
+    }
+    function letreiro(j) {
+      if (!tipoCapa(j)) return '';
+      if (j.id === 'voltar') return '<span class="letreiro retorno" aria-hidden="true">‹ Voltar</span>';
+      var linhas = j.id === 'carrinho' ? '<b>Voa</b>Carrinho' : '<b>Jogos com</b>Câmera';
+      return '<span class="letreiro" aria-hidden="true">' + linhas + '</span>';
+    }
+
     JOGOS.forEach(function (j, i) {
       var a = document.createElement('a');
-      a.className = 'cartao';
+      a.className = 'cartao' + (tipoCapa(j) ? ' poster poster-' + tipoCapa(j) : '');
       a.href = j.link;
       a.setAttribute('data-indice', i);
       a.innerHTML = '<span class="cartao-capa">' + (j.selo ? '<span class="cartao-etiqueta">' + esc(j.selo) + '</span>' : '') +
-        '<img src="' + imagemCapa(j) + '" alt="" loading="lazy" decoding="async"></span>' +
+        '<img src="' + imagemCapa(j) + '" alt="" loading="lazy" decoding="async">' + letreiro(j) + '</span>' +
         '<span class="cartao-nome">' + esc(j.nome) + '<small>' + esc(j.fichas[0] ? j.fichas[0].texto : '') + '</small></span>';
       a.addEventListener('focus', function () { a.classList.add('focado'); selecionar(i); });
       a.addEventListener('blur', function () { a.classList.remove('focado'); });
@@ -539,6 +542,8 @@
       destaque.classList.remove('entrando'); void destaque.offsetWidth; destaque.classList.add('entrando');
 
       var proxima = camadas[1 - camadaAtiva], anterior = camadas[camadaAtiva];
+      proxima.setAttribute('data-arte', tipoCapa(j));
+      destaque.classList.toggle('ilustrado', !!tipoCapa(j));
       proxima.style.backgroundImage = 'url("' + imagemFundo(j) + '")';
       proxima.classList.add('visivel'); anterior.classList.remove('visivel');
       camadaAtiva = 1 - camadaAtiva;

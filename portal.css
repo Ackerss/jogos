@@ -182,6 +182,40 @@ img { display: block; }
   background: var(--ouro); color: #1a1206; padding: .22rem .5rem; border-radius: .4rem;
 }
 
+/* Capas com letreiro separado da ilustração e do selo. */
+.poster .cartao-capa { background: #071638; }
+.poster .cartao-capa img { height: 79%; object-position: 50% 0; }
+.poster .cartao-capa::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(transparent 51%, #071638 78%, #092965 100%);
+}
+.poster-voa .cartao-capa::after {
+  background: linear-gradient(transparent 51%, #261034 78%, #650f24 100%);
+}
+.poster .cartao-etiqueta { z-index: 1; }
+.letreiro {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: .82rem;
+  color: #ffda51; text-align: center; font-weight: 800; letter-spacing: -.055em;
+  font-size: 1.95rem; line-height: 1; transform: rotate(-4deg);
+  text-shadow: 0 .08em #b45a0b, 0 .16em .12em #050621;
+}
+.letreiro b {
+  display: block; color: white; font-size: .66em; letter-spacing: -.035em;
+  text-shadow: 0 .08em #1555a0, 0 .16em .14em #050621;
+}
+.poster-voa .letreiro { font-size: 1.83rem; transform: rotate(-5deg) skewX(-8deg); }
+.poster-voa .letreiro b { font-size: 1em; text-transform: uppercase; }
+.letreiro.retorno { color: white; transform: none; font-size: 1.5rem; text-shadow: none; }
+.palco-arte[data-arte="camera"] { background-position: 78% 15%; }
+.palco-arte[data-arte="voa"] { background-position: 76% 10%; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .destaque-conteudo.ilustrado { max-width: 41rem; }
+  .palco-arte[data-arte="camera"], .palco-arte[data-arte="voa"] {
+    left: 9%; background-position: right top; background-size: 100% auto;
+    background-repeat: no-repeat;
+  }
+}
+
 /* escolhido (o que está no destaque) */
 .cartao.escolhido .cartao-capa { border-color: var(--cor-jogo); }
 .cartao.escolhido .cartao-nome { color: var(--texto); }

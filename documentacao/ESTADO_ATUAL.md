@@ -1,5 +1,7 @@
 # Estado atual — 02/11/2026
 
+**Portal · 02/01/2027** — As capas e os fundos de Jogos com Câmera e Voa Carrinho ficam em `jogo-bolhas/arte/camera-*.webp` e `jogo-carrinho/arte/voa-*.webp`. Os arquivos são publicados pelos passos existentes de cópia das pastas de arte. Letreiros em `index.html` e `portal.css`.
+
 ## Entrega principal e plataforma unificada
 
 **Portal de Jogos Online (GitHub Pages):** https://ackerss.github.io/jogos/  
