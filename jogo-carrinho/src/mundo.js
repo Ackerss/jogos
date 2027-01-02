@@ -150,9 +150,32 @@ function malhaChao(g, ter, mat) {
 }
 // serra no horizonte, para o mundo não acabar de repente
 function horizonte(ter, M, mat) {
-  const cx = ter.x0 + (ter.NX - 1) * PASSO / 2, cz = ter.z0 + (ter.NZ - 1) * PASSO / 2, wx = (ter.NX - 1) * PASSO / 2, wz = (ter.NZ - 1) * PASSO / 2, N = 160, K = 9, p = [], id = [], al = { vale: 130, praia: 0, neve: 330, canion: 120, cidade: 0, espaco: 110 }[M];
-  for (let k = 0; k < K; k++) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.max(Math.abs(c) / wx, Math.abs(s) / wz), e = q - 2 + (k / (K - 1)) ** 1.6 * 1500, x = cx + c * e, z = cz + s * e; let h; if (k === 0) h = ter.alt(x, z) - .6; else { const t = sm(0, 2.2, k); const n = M === 'canion' ? sm(.45, .52, fbm(x / 260, z / 260, 4)) * .8 + sm(.56, .62, fbm(x / 260, z / 260, 4)) * .6 : (1 - Math.abs(fbm(x / 330, z / 330, 4, 5) * 2 - 1) * 1.7) * sm(0, 5, k); h = ter.alt(cx + c * (q - 2), cz + s * (q - 2)) * (1 - t) + (M === 'praia' ? -9 : n * al) * t; } p.push(x, h, z); }
+  const cx = ter.x0 + (ter.NX - 1) * PASSO / 2, cz = ter.z0 + (ter.NZ - 1) * PASSO / 2, wx = (ter.NX - 1) * PASSO / 2, wz = (ter.NZ - 1) * PASSO / 2, N = 160, K = 9, p = [], id = [], al = { vale: 145, praia: 0, neve: 345, canion: 146, cidade: 0, espaco: 125 }[M];
+  // Silhuetas por mundo na malha existente. Sem modelos ou passagens extras.
+  const tons = [], cor = new T.Color();
+  const fundo = new T.Color({vale:0xa7caf5,praia:0x91dcf7,neve:0xc5dcff,canion:0xe1b2a2,cidade:0xb9acff,espaco:0xa4acff}[M]);
+  for (let k = 0; k < K; k++) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.max(Math.abs(c) / wx, Math.abs(s) / wz), e = q - 2 + (k / (K - 1)) ** 1.6 * 1500, x = cx + c * e, z = cz + s * e; let h; if (k === 0) h = ter.alt(x, z) - .6; else { const t = sm(0, 2.2, k); const n = M === 'canion' ? sm(.45, .52, fbm(x / 260, z / 260, 4)) * .8 + sm(.56, .62, fbm(x / 260, z / 260, 4)) * .6 : (1 - Math.abs(fbm(x / 330, z / 330, 4, 5) * 2 - 1) * 1.7) * sm(0, 5, k); h = ter.alt(cx + c * (q - 2), cz + s * (q - 2)) * (1 - t) + (M === 'praia' ? -9 : n * al) * t; }
+    if (k >= 2) {
+      const serra = .5 + .26*Math.sin(7*a+.4) + .16*Math.cos(13*a) + .08*Math.sin(23*a);
+      const camada = sm(1,4,k) * (1 - sm(6,8,k));
+      if (M === 'praia') h += camada * 116 * sm(.54,.95,serra);
+      if (M === 'neve') h += camada * 102 * Math.pow(serra,3);
+      if (M === 'vale') h += camada * (68*serra + 17*Math.sin(a*11+k));
+      if (M === 'canion') h += camada * 55 * sm(.51,.61,serra);
+      if (M === 'espaco') h += camada * 92 * Math.abs(Math.cos(5*a));
+    }
+    cor.setRGB(1,1,1).lerp(fundo, sm(0,5,k)*.55);
+    if (M === 'neve') cor.lerp(new T.Color(0xffffff),sm(130,245,h));
+    if (M === 'praia' && h > 0 && k >= 2) cor.setRGB(.31,.67,.62);
+    tons.push(cor.r,cor.g,cor.b);
+    p.push(x, h, z);
+  }
   for (let k = 0; k < K - 1; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i; id.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1); }
-  const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(p, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); ge.setIndex(id); ge.computeVertexNormals(); const m = new T.Mesh(ge, mat); m.frustumCulled = false; return m;
+  const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(p, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); ge.setIndex(id); ge.computeVertexNormals();
+  if (mat.userData.proprio) {
+    ge.setAttribute('color',new T.Float32BufferAttribute(tons,3));
+    mat.vertexColors = true;
+  }
+  const m = new T.Mesh(ge, mat); m.frustumCulled = false; return m;
 }
 import { palmeiras, baloes, patos, passaros, fundoDoMar, guardaSois, veleiros, bonecosDeNeve, nevando, lanternas, casinhas, cactos, arcos, moinhos, predios, rodaGigante, brilhos, holofotes, fogos, cristais, planetas, foguetes, poeira, meteoros } from './enfeites.js';

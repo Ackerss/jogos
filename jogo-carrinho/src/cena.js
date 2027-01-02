@@ -18,7 +18,10 @@ function escolhePerfil(canvas) {
 }
 export class Cena {
   constructor(canvas, nivel = 2) {
-    this.leve = PERFIL.leve = escolhePerfil(canvas); const V0 = guarda('voa-video2') || {}; this.esc = lim(V0.esc || 1, .5, 1); this.meta = 60; this.tetoE = 1; this.cpu = 0; if (V0.meta === 30) { this.volta = this.esc; this.esc = .8; } // da última vez só deu 30: tenta 60 de novo na tela inicial
+    this.leve = PERFIL.leve = escolhePerfil(canvas); const V0 = guarda('voa-video2') || {}; this.esc = lim(V0.esc || 1, .5, 1); this.meta = 60; this.tetoE = 1; this.cpu = 0; if (this.leve && /Web0S|WebOS|SmartTV|SMART-TV/i.test(navigator.userAgent)) {
+      // A TV começa estável e reaproveita a última resolução. Não volta a 100% durante a corrida.
+      this.meta = 30; this.esc = Math.min(this.esc, V0.esc ? .90 : .82); this.tetoE = .90;
+    } else if (V0.meta === 30) { this.volta = this.esc; this.esc = .8; }
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = !this.leve; r.shadowMap.type = T.PCFShadowMap; r.info.autoReset = true;
     this.cam = new T.PerspectiveCamera(62, 16 / 9, .25, 2600); this.scene = new T.Scene(); this.fx = criaFx(this.scene); this.nivel = nivel; this.auto = true; this.t = 0; this.cp = V(); this.cl = V(); this.cu = V(0, 1, 0); this.o = { p: V(), f: V(), u: V(), r: V() }; this.o2 = { p: V(), f: V(), u: V(), r: V() }; this.M = new T.Matrix4(); this.vel3 = V(); this.pc = V(); this.trem = 0; this.fov = 62; this.med = []; this.modo = 'corre'; this.foco = new T.PointLight('#ffe6c8', 0, 30, 1.1); if (!this.leve) this.scene.add(this.foco); this.ajusta(); addEventListener('resize', () => this.ajusta());
   }
@@ -75,6 +78,6 @@ export class Cena {
   medeLeve(ms) {
     if (this.espera > 0) { this.espera--; return; } this.med.push(ms); const n = this.meta === 60 ? 26 : 16; if (this.med.length < n) return; const o = this.med.slice().sort((a, b) => a - b), q = o[Math.floor(n * .6)]; this.med = []; const lim60 = this.meta === 60, ruim = lim60 ? q > 19.5 : q > 37, bom = lim60 ? q < 17.8 : q < 34.5; this.bom = bom ? (this.bom || 0) + 1 : 0; const muda = (e, meta = this.meta) => { this.esc = lim(e, .5, 1); this.meta = meta; this.espera = 8; this.bom = 0; this.ajusta(); guarda('voa-video2', { esc: +this.esc.toFixed(2), meta }); };
     if (ruim) { const fraco = (this.pena = (this.pena || 0) + 1) > 10 && q > 45, piso = lim60 ? .78 : fraco ? .5 : .66; if (lim60 && (this.esc < piso + .02 || q > 40 || this.cpu > 13)) { this.tetoE = 1; muda(this.volta || (q > 70 ? .85 : 1), 30); this.volta = 0; } else if (this.esc > piso + .01 && this.cpu < (lim60 ? 13 : 27)) { this.tetoE = Math.max(piso, this.esc - .04); muda(Math.max(piso, this.esc * lim(Math.sqrt((lim60 ? 15.5 : 31) / q), .84, .94))); } }
-    else if (this.bom >= (lim60 ? 14 : 20) && this.esc < this.tetoE - .03) muda(Math.min(this.esc + .05, this.tetoE));
+    else if (this.modo !== 'corre' && this.bom >= (lim60 ? 14 : 20) && this.esc < this.tetoE - .03) muda(Math.min(this.esc + .05, this.tetoE));
   }
 }

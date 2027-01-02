@@ -1,5 +1,14 @@
 # Registro de alterações
 
+## Voa Carrinho 2.3 · 02/01/2027
+
+- Um braço buzina, mesmo com a outra mão escondida. Para começar a voar mostre as duas mãos. Na corrida também vale OK, botão verde, clique na pista ou Buzinar no celular conectado. Para testar sem dirigir, levante um braço na tela de escolha ou use Buzinar no celular. Se aparecer o aviso vermelho, aperte OK na TV para liberar o som.
+- A buzina de dois toques reduz a música e a voz por um instante. Som.paisagem usa síntese Web Audio local para rodas, aves, ondas, vento, túneis, bolhas, cidade e espaço. Sem arquivos de áudio novos. Narração em português preservada com intervalos e menos comentários repetidos. Música, voz e ambiente têm botões separados. Os efeitos de ação continuam ligados.
+- O desafio ilustrado muda ao concluir e repetir a pista. Só usa eventos que já existem ali. Não há desconto ou bloqueio por errar. Traçados e recordes preservados.
+- Horizonte com relevo e cor por distância na malha existente. No navegador webOS, meta inicial de 30 quadros por segundo, nitidez adaptativa sem aumento na corrida. Pressione 0 ou o botão vermelho para medir na TV. É uma meta, falta medição física.
+- Portal aponta para https://ackerss.github.io/jogos/carrinho/?v=23 e os arquivos compilados têm identificadores por conteúdo. A versão aparece no menu e no celular.
+- Testes locais de lógica passaram, incluindo os novos testes de gesto, som, ritmo e metas. Conferir em TV e celular físicos. Para restaurar, usar o histórico Git da pasta jogo-carrinho e reverter apenas o link do carrinho no portal.
+
 ## 02/01/2027: Voa Carrinho v2.2, retorno do teste na TV (Claude)
 O Jacson testou a v2.1 na TV: mais leve e melhor de jogar, mas o gráfico ficou bem mais feio e a buzina com o braço não funcionou. Um amiguinho vai jogar junto.
 - **Gráfico:** faltava no modo leve a luz que vem da foto do céu (o modo cheio a soma em tudo). Agora ela é resumida em 6 cores ao montar a pista e entra no chão, árvores, pista e carrinho, sem pesar: mesmo tempo por quadro no teste. Nitidez não cai mais abaixo de 78% mirando 60 quadros, nem de 66% mirando 30, salvo aparelho muito fraco.
