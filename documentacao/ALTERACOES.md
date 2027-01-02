@@ -1,5 +1,13 @@
 # Registro de alterações
 
+## 02/01/2027: Voa Carrinho v2.1, bem mais leve na TV (Claude)
+Pedido do Jacson: achou o jogo legal, mas pesado na TV; quer muito mais leve sem piorar muito o visual, podendo mudar a estrutura, aproveitando os guias dele.
+- **Modo leve (TV, celular, vídeo integrado):** a luz e a sombra do cenário são calculadas uma vez, com a cortina fechada, e gravadas em imagens; árvores com luz já pintada; só se desenha o que a câmera vê; modelos com menos triângulos (`public/mundo/ml/`). Computador com placa de vídeo forte continua no modo cheio.
+- **Sem travadinha no começo:** tudo vai para o chip de vídeo antes de a cortina abrir.
+- **Nitidez automática:** mira 60 quadros por segundo; se o aparelho não alcança, 30 firmes. Guarda o ajuste.
+- **Mostrador:** tecla 0 (ou botão vermelho do controle) mostra a velocidade real.
+- **Medido pela IA, em navegador sem placa de vídeo:** cada quadro de 3 a 6 vezes mais rápido na mesma nitidez; cerca de 4 vezes menos triângulos; fotos antes e depois comparadas nas 12 pistas. **Falta medir na TV LG.**
+
 ## 02/01/2027: Voa Carrinho v2, batida de verdade e mais graça (Claude)
 Pedido do Jacson: testar reconhecimento, gráficos e diversão para 4 a 5 anos; conferir a física; quem não virar tem que bater mesmo, com emoção e graça.
 - **Curvas fortes:** a força empurra para fora. Sem virar, o carrinho derrapa e bate; capota, rodopia ou quica, o capacete voa, um bicho senta na cabeça e a corrida continua em 3 segundos. Não perde nada.

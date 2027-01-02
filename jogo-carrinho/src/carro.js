@@ -1,11 +1,14 @@
 // O carrinho de vime e quem vai dentro. O piloto copia o tronco e os braços de quem está na frente da câmera.
 import * as T from 'three';
-import { padrao, liga } from './mats.js';
+import { padrao, liga, PERFIL, seg } from './mats.js';
+import { matSombra } from './itens3d.js';
 import { modelo } from './mundo.js';
 import { pinta, mover, junta, texLuz } from './enfeites.js';
 import { criaGraca } from './graca.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.max(a, Math.min(b, v)), Y = V(0, 1, 0);
-const esf = (r, a = 28, b = 20) => new T.SphereGeometry(r, a, b), cap = (r, h) => new T.CapsuleGeometry(r, h, 8, 18);
+const meio = n => seg(n, Math.max(6, Math.round(n * .6))), esf = (r, a = 28, b = 20) => new T.SphereGeometry(r, meio(a), meio(b)), cap = (r, h) => new T.CapsuleGeometry(r, h, seg(8, 3), seg(18, 10));
+// modo leve: junta as peças paradas de cada parte do corpo numa malha só (de 48 desenhos por quadro para uns 15)
+function funde(g, fica) { if (!PERFIL.leve) return; const L = g.children.filter(o => o.isMesh && !fica.includes(o)); for (const br of [0, 1]) { const q = L.filter(o => (o.material.userData.brilho > 0) === !!br); if (!q.length) continue; const m = new T.Mesh(junta(q.map(o => { o.updateMatrix(); const c = o.material.color; return pinta(o.geometry.clone(), c, o.matrix); })), padrao({ vertexColors: true, roughness: br ? .18 : .6 })); q.forEach(o => o.removeFromParent()); g.add(m); } }
 const PILOTOS = [{ jaq: '#e23b3b', det: '#ffffff', cab: '#5a3218', capa: '#ffd23a', rabo: 1, pele: '#f0b892' }, { jaq: '#1f74c9', det: '#ffe06a', cab: '#2c1a10', capa: '#f4f6fa', rabo: 0, pele: '#e5a780' }];
 
 function criaPiloto(c) {
@@ -27,6 +30,7 @@ function criaPiloto(c) {
   const rabo = []; if (c.rabo) { let pai = cab; for (let i = 0; i < 5; i++) { const o = new T.Group(); o.position.set(0, i ? -.13 : .17, i ? -.02 : -.36); pai.add(o); add(o, esf(.1 - i * .012, 14, 10), mk, 0, -.06, 0, 1, 1.25, 1); if (!i) add(o, new T.TorusGeometry(.065, .032, 8, 18), md, 0, .02, 0, 1, 1, 1, 1.2); rabo.push(o); pai = o; } }
   // braços: ombro, cotovelo, mão
   const br = [0, 1].map(i => { const a = add(tr, cap(.092, .24), mj), b = add(tr, cap(.08, .2), mj), m = add(tr, esf(.115, 18, 14), padrao({ color: '#ffffff', roughness: .6 }), 0, 0, 0, 1, 1.1, .9), p = add(tr, new T.TorusGeometry(.088, .03, 8, 18), md); return { a, b, m, p, h: V(i ? -.3 : .3, .1, .4), lado: i ? -1 : 1 }; });
+  funde(tr, br.flatMap(b => [b.a, b.b, b.m, b.p])); funde(cab, [ri]); funde(cap2, []); funde(tufo, []); funde(bocao, []); rabo.forEach(r => funde(r, []));
   const topo = new T.Group(); topo.position.y = .7; cab.add(topo); let pulo = 0, vp = 0, giro = 0, cabS = 1; tufo.visible = false;
   const o = V(), h = V(), e = V(), d = V(), q = V(), L1 = .36, L2 = .36; let vx = 0, rx = 0, ry = 0, al = 0;
   const osso = (m, a, b) => { d.subVectors(b, a); const l = d.length(); m.position.addVectors(a, b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(Y, d.divideScalar(l || 1)); };
@@ -41,8 +45,8 @@ function criaPiloto(c) {
 }
 
 export async function criaCarro() {
-  const g = new T.Group(), tudo = new T.Group(), corpo = new T.Group(); g.add(tudo); tudo.add(corpo); const P = await modelo('cesto'), tab = await (await import('./mundo.js')).textura('tabua');
-  const esc = 2.5; for (const p of P) { const m = p.mat.clone(); m.color.set('#ffe2bd'); liga(m); m.side = T.DoubleSide; const o = new T.Mesh(p.geo, m); o.scale.set(esc, esc * .8, esc * 1.02); o.position.y = .5; o.castShadow = o.receiveShadow = true; o.userData.fica = true; corpo.add(o); }
+  const g = new T.Group(), tudo = new T.Group(), corpo = new T.Group(); g.add(tudo); tudo.add(corpo); const P = await modelo('cesto'), tab = await (await import('./mundo.js')).textura('tabua'); PERFIL.movel = 'c';
+  const esc = 2.5; for (const p of P) { const m = p.mat.clone(); m.color.set('#ffe2bd'); m.userData.movel = 'c'; liga(m); m.side = T.DoubleSide; const o = new T.Mesh(p.geo, m); o.scale.set(esc, esc * .8, esc * 1.02); o.position.y = .5; o.castShadow = o.receiveShadow = true; o.userData.fica = true; corpo.add(o); }
   const VC = (o = {}) => padrao({ vertexColors: true, roughness: .42, metalness: .15, ...o }), bx = (x, y, z) => new T.BoxGeometry(x, y, z), cil = (a, b, h, n = 18) => new T.CylinderGeometry(a, b, h, n), tor = (a, b, n = 28) => new T.TorusGeometry(a, b, 10, n), dims = { lx: P.dim.x * esc / 2, lz: P.dim.z * esc * 1.02 / 2, h: P.dim.y * esc * .8 }, zf = dims.lz, xl = dims.lx;
   const chas = new T.Mesh(junta([ // chassi, para-choques, faróis, faixa
     pinta(bx(.22, .16, zf * 2 + .5), '#b5793f', mover(.62, .44, 0)), pinta(bx(.22, .16, zf * 2 + .5), '#b5793f', mover(-.62, .44, 0)), pinta(bx(1.9, .12, .22), '#9a6433', mover(0, .42, zf * .7)), pinta(bx(1.9, .12, .22), '#9a6433', mover(0, .42, -zf * .7)),
@@ -63,9 +67,9 @@ export async function criaCarro() {
     const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(id, 3)); ge.setAttribute('color', new T.Float32BufferAttribute(cor, 3)); ge.computeVertexNormals(); const pa = new T.Mesh(ge, padrao({ vertexColors: true, side: T.DoubleSide, roughness: .75, emissive: '#5a1f14', emissiveIntensity: .35 })); pa.castShadow = true; const var1 = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([0, .25, .5, .75, 1].map(u => V(u * W, Math.sin(u * 2.2) * .5 + .03, .64))), 20, .045, 8), padrao({ color: '#c98d4e', roughness: .6 })); var1.castShadow = true; a.add(pa, var1); a.position.set(s * (xl - .05), dims.h + .42, .1); const b = new T.Group(); b.scale.x = s; b.add(a); a.position.x = xl - .05; corpo.add(b); return { a, s }; });
   const farol = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([.62, .98, zf + .32, -.62, .98, zf + .32], 3)), liga(new T.PointsMaterial({ map: texLuz(), size: 1.5, color: '#fff0c0', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }))); corpo.add(farol);
   const pil = PILOTOS.map(criaPiloto); pil.forEach(p => { p.g.position.y = .82; p.g.scale.setScalar(1.28); corpo.add(p.g); }); void tab;
-  const gr = criaGraca(); corpo.add(gr.baloes); pil[0].cab.add(gr.tonto); gr.tonto.position.y = .95; let nomeCar = '', carona = null, tCar = 0, gel = 0, vir = 0, tam = 1, alvoTam = 1, gelat = false, incl = 0;
+  let pe = null; if (PERFIL.leve) { pe = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-1.5708), matSombra(.72)); pe.renderOrder = 2.5; pe.scale.set(dims.lx * 3.9, 1, dims.lz * 3.3); g.add(pe); } const gr = criaGraca(); PERFIL.movel = ''; corpo.add(gr.baloes); pil[0].cab.add(gr.tonto); gr.tonto.position.y = .95; let nomeCar = '', carona = null, tCar = 0, gel = 0, vir = 0, tam = 1, alvoTam = 1, gelat = false, incl = 0;
   let ab = 0, baque = 0, vb = 0, rolo = 0; const est1 = { acel: 0, vert: 0, lat: 0, vel: 0, t: 0 };
-  return { g, corpo, pil, dims, set dois(v) { pil[1].g.visible = v; pil[0].g.position.x = v ? .52 : 0; pil[1].g.position.x = -.52; const e = v ? 1.08 : 1.28; pil.forEach(p => p.g.scale.setScalar(e)); }, bate(f) { vb -= f; }, farol,
+  return { g, corpo, pil, dims, pe, set dois(v) { pil[1].g.visible = v; pil[0].g.position.x = v ? .52 : 0; pil[1].g.position.x = -.52; const e = v ? 1.08 : 1.28; pil.forEach(p => p.g.scale.setScalar(e)); }, bate(f) { vb -= f; }, farol,
     pegaCarona(k, t = 11) { if (carona) carona.removeFromParent(); carona = gr.pega(k); carona.nasce = 0; nomeCar = k; pil[0].topo.add(carona); tCar = t; }, soltaCarona() { if (carona) { carona.removeFromParent(); carona = null; } }, get carona() { return carona ? nomeCar : ''; },
     efeito(q) { pil.forEach(p => p.cabeca(q === 'cabecao' ? 2.05 : 1)); alvoTam = q === 'esquilo' ? .58 : 1; gelat = q === 'gelatina'; gr.baloes.visible = q === 'bexigas'; },
     capacete(f) { pil.forEach(p => p.pulaCapacete(f)); }, limpa() { this.soltaCarona(); this.efeito(''); tudo.position.set(0, 0, 0); tudo.rotation.set(0, 0, 0); tudo.scale.setScalar(1); },
