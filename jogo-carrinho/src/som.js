@@ -58,12 +58,40 @@ export class Som {
     }
   }
   // Buzina de pera, com ataque curto, corpo sustentado e queda de afinação.
-  buzina(k) {
+  // Mede somente o sinal do efeito antes da mixagem. Não usa o microfone.
+  // O analisador só existe durante o teste no menu.
+  medeBuzina(t, resultado) {
+    const c = this.c;
+    let canal;
+    try {
+      canal = c.createAnalyser();
+      canal.fftSize = 4096;
+      canal.connect(this.gE);
+    } catch { resultado(null); return this.gE; }
+    const amostras = new Uint8Array(canal.fftSize);
+    let pico = 0;
+    const inicio = performance.now();
+    const ler = () => {
+      try {
+        canal.getByteTimeDomainData(amostras);
+        for (let i=0; i<amostras.length; i++) pico = Math.max(pico, Math.abs(amostras[i]-128));
+      } catch { canal.disconnect(); resultado(null); return; }
+      if (c.currentTime - t < .54 && performance.now() - inicio < 1400) {
+        setTimeout(ler, 42); return;
+      }
+      canal.disconnect();
+      resultado(pico > 3);
+    };
+    setTimeout(ler, 45);
+    return canal;
+  }
+  buzina(k, resultado) {
     const c = this.c;
     if (!c || document.hidden) return;
     const t = c.currentTime;
+    const saida = resultado ? this.medeBuzina(t, resultado) : this.gE;
     this.abafa = t + .72;
-    this.gM.gain.setTargetAtTime(0.045,t,.016);
+    this.gM.gain.setTargetAtTime(this.musica ? .045 : 0,t,.016);
     this.gV.gain.cancelScheduledValues(t);
     this.gV.gain.setTargetAtTime(.48,t,.015);
     this.gV.gain.setTargetAtTime(1.02,t+.48,.12);
@@ -79,7 +107,7 @@ export class Som {
         g.gain.linearRampToValueAtTime(v,u+.012);
         g.gain.linearRampToValueAtTime(v*.82,u+d*.69);
         g.gain.exponentialRampToValueAtTime(.0001,u+d);
-        o.connect(g).connect(this.gE); o.start(u); o.stop(u+d+.01);
+        o.connect(g).connect(saida); o.start(u); o.stop(u+d+.01);
       }
     }
   }
@@ -87,14 +115,14 @@ export class Som {
   sopro(d, f0, f1, v = .3, q = 1, quando = 0) { const c = this.c, t = c.currentTime + quando, s = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.ru; fi.type = 'bandpass'; fi.Q.value = q; fi.frequency.setValueAtTime(f0, t); fi.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .25); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(fi).connect(g).connect(this.gE); s.start(t, Math.random()); s.stop(t + d + .05); }
   toim(q = 0, m = 1) { if (this.mudo) return; const c = this.c, t = c.currentTime + q, o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(190 * m, t); o.frequency.exponentialRampToValueAtTime(340 * m, t + .5); l.frequency.setValueAtTime(24, t); l.frequency.linearRampToValueAtTime(11, t + .5); lg.gain.value = 75 * m; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.34, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + .55); o.connect(g).connect(this.gE); o.start(t); l.start(t); o.stop(t + .6); l.stop(t + .6); }
   sino(f, v = .2, quando = 0) { this.nota(f, .55, { v, quando }); this.nota(f * 2.76, .22, { v: v * .28, quando }); this.nota(f * 5.4, .09, { v: v * .14, quando }); }
-  ef(n, k = 0) {
+  ef(n, k = 0, resultado) {
     if (n === 'buzina') {
       if (!this.c) this.acorda();
-      if (!this.mudo) this.buzina(k);
+      if (!this.mudo) this.buzina(k, resultado);
       else if (this.c && !document.hidden) {
         const inicio = performance.now();
         this.c.resume().then(() => {
-          if (!this.mudo && performance.now() - inicio < 500) this.buzina(k);
+          if (!this.mudo && performance.now() - inicio < 500) this.buzina(k, resultado);
         }).catch(() => {});
       }
       return;

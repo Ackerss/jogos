@@ -1,5 +1,12 @@
 # Registro de alterações
 
+## Voa Carrinho 2.3.1 · 02/01/2027
+
+- No menu, “Testar buzina” toca o mesmo efeito da corrida. Um analisador temporário mede o sinal isolado da buzina antes da mixagem. A indicação não mede os alto-falantes nem o volume da TV. O teste não usa o microfone. A música desligada permanece em zero.
+- Na pista, “FOM FOM!” aparece no canto, sem cobrir o caminho. O medidor fica fora da corrida.
+- Na TV, https://ackerss.github.io/jogos/carrinho/?v=231 . Para testar o celular sem ativar a câmera, use https://ackerss.github.io/jogos/carrinho/?sala=&controle=1 e digite o código da TV. Toque em Buzinar e confira a indicação da TV. Ligar câmera ativa os gestos. O QR normal continua abrindo a câmera.
+- A atualização 2.3.1 inclui as alterações da 2.3 sobre a base 2.2. Nos testes locais, passaram 23 casos, incluindo sinal, silêncio e ausência da API de medição. Ainda falta medir a fluidez e ouvir na TV LG física.
+
 ## 02/01/2027: Goleiro Maluco v1, jogo novo de câmera (Claude)
 Pedido do Jacson: mais jogos em que a criança joga com o corpo, para brincar com um amigo na TV.
 - **Jogo novo em `jogo-goleiro/`**, publicado em `goleiro/`, dentro de Jogos com Câmera. 5 campos, 3 modos (1 goleiro, 2 juntos, um de cada vez), 103 falas, 3 músicas originais.

@@ -107,7 +107,29 @@ async function tv() {
   }
   let ultBuz = -Infinity, nBuz = 0;
   const ouvidos = [0,0]; const tBuzinaRecente = () => now()-ultBuz < 520;
-  function buzina() { const t = now(); if (t - ultBuz < 520 || mudando || !['titulo','corre','chegada'].includes(fase)) return; ultBuz = t; som.ef('buzina', nBuz++); if (dicaTipo === 'buzina') mostra('dica', false); if (fase === 'corre') for (const e of cena.jogo.buzinou()) evento(e); cena.buz = .9; if (fase === 'corre') grande('FOM FOM!'); else aviso('FOM FOM!', 650); if (cena.carro.carona === 'galinha') setTimeout(() => som.ef('galinha'), 350);  cena.carro.bate(2.2); cena.carro.capacete(2.8); const g = cena.carro.g.position; cena.fx.explode(g.clone().addScaledVector(cena.o.f, 1.9).addScaledVector(cena.o.u, 1), cena.vel3, ['#ffd23a', '#ff8ad0', '#37c9ef'], 9); }
+  let sinalId = 0, fimFom;
+  function testaSom() {
+    const id = ++sinalId;
+    let mediu = false;
+    const informa = (msg, falha=false) => {
+      if (sinalId !== id) return;
+      texto('sinal',msg); $('sinal').classList.toggle('atencao',falha); mostra('sinal');
+    };
+    informa('FOM FOM!');
+    setTimeout(() => {
+      if (!mediu) informa(som.mudo ? 'Aperte OK na TV para liberar o som' : 'Teste novamente',true);
+    }, 1300);
+    setTimeout(() => { if (sinalId === id) mostra('sinal',false); }, 5200);
+    return ok => {
+      mediu=true;
+      informa(ok === true ? '✓ Sinal da buzina detectado' : ok === false ? 'Sem sinal. Tente de novo.' : 'Ouviu os dois toques?',ok === false);
+    };
+  }
+  $('b-teste').onclick = () => { som.acorda(); tFase = now(); buzina(); };
+  function buzina() { const t = now(); if (t - ultBuz < (fase === 'titulo' ? 750 : 520) || mudando || !['titulo','corre','chegada'].includes(fase)) return; ultBuz = t; som.ef('buzina', nBuz++, fase === 'titulo' ? testaSom() : undefined); if (dicaTipo === 'buzina') mostra('dica', false); if (fase === 'corre') for (const e of cena.jogo.buzinou()) evento(e); cena.buz = .9; if (fase === 'corre') {
+      mostra('fom'); clearTimeout(fimFom);
+      fimFom = setTimeout(() => mostra('fom',false), 690);
+    } else if (fase === 'chegada') aviso('FOM FOM!',650); if (cena.carro.carona === 'galinha') setTimeout(() => som.ef('galinha'), 350);  cena.carro.bate(2.2); cena.carro.capacete(2.8); const g = cena.carro.g.position; cena.fx.explode(g.clone().addScaledVector(cena.o.f, 1.9).addScaledVector(cena.o.u, 1), cena.vel3, ['#ffd23a', '#ff8ad0', '#37c9ef'], 9); }
   const prox = () => comeca((idx + 1) % PISTAS.length);
 
   // ---- botões, controle remoto e teclado
@@ -119,7 +141,7 @@ async function tv() {
   for (const g of ['pointerup', 'click', 'keyup', 'touchend']) document.addEventListener(g, () => som.acorda(), true); document.addEventListener('pointerdown', () => { som.acorda(); if (fase === 'titulo') tFase = now(); }, true); addEventListener('blur', soltaTeclas);
   const volta = () => { if (mudando) return; if (fase === 'titulo') { if (now() - tTit > 1500) location.href = '../'; } else { semAuto = true; titulo(); } };
   document.addEventListener('keydown', e => { const k = e.key, mudo = som.mudo; som.acorda(); if (e.target?.tagName === 'INPUT') { tFase = now() + 20000; if (k === 'ArrowDown' || k === 'ArrowUp' || e.keyCode === 461 || k === 'Escape') { e.preventDefault(); foca(k === 'ArrowUp' ? 'b-jogar' : e.target.id === 'n-0' ? 'n-1' : 'b-jogar'); } return; } if (k === '0' || e.keyCode === 403) { if (!e.repeat) { verMed = !verMed; med.n = 0; med.t = now(); texto('medidor', 'Medindo'); mostra('medidor', verMed); } return; } if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); if (!e.repeat) volta(); return; } if (fase === 'titulo' || fase === 'chegada') tFase = Math.max(tFase, now() - 2400);
-    if (mudo && !ligouSom && fase === 'titulo' && k === 'Enter') { ligouSom = true; e.preventDefault(); mostra('aviso', false); setTimeout(() => { nar.prepara(['vejo', 'levanta', 'escolhe', 'trocou']); if (fase === 'titulo') nar.fala('oi', 3); }, 250); return; } const correndo = fase === 'corre' || fase === 'contagem'; if (correndo && (k === 'Enter' || e.keyCode === 13 || k === 'b' || k === 'B' || e.keyCode === 404)) { e.preventDefault(); if (!e.repeat) buzina(); return; } if (correndo && (k.startsWith('Arrow') || k === ' ')) { e.preventDefault(); teclaT = now(); if (k === 'ArrowLeft') tecla.x = -1; if (k === 'ArrowRight') tecla.x = 1; if (k === 'ArrowUp' || k === ' ') tecla.asas = 1; if (k === 'ArrowDown') tecla.baixo = 1; return; }
+    if (mudo && !ligouSom && fase === 'titulo' && k === 'Enter' && e.target !== $('b-teste')) { ligouSom = true; e.preventDefault(); mostra('aviso', false); setTimeout(() => { nar.prepara(['vejo', 'levanta', 'escolhe', 'trocou']); if (fase === 'titulo') nar.fala('oi', 3); }, 250); return; } const correndo = fase === 'corre' || fase === 'contagem'; if (correndo && (k === 'Enter' || e.keyCode === 13 || k === 'b' || k === 'B' || e.keyCode === 404)) { e.preventDefault(); if (!e.repeat) buzina(); return; } if (correndo && (k.startsWith('Arrow') || k === ' ')) { e.preventDefault(); teclaT = now(); if (k === 'ArrowLeft') tecla.x = -1; if (k === 'ArrowRight') tecla.x = 1; if (k === 'ArrowUp' || k === ' ') tecla.asas = 1; if (k === 'ArrowDown') tecla.baixo = 1; return; }
     if (k.startsWith('Arrow')) { const bs = [...document.querySelectorAll('#titulo button,#fim button')].filter(b => b.offsetParent), a = document.activeElement, i = bs.indexOf(a); e.preventDefault(); if (i < 0) { bs[0]?.focus(); return; } const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let m = null, md = 1e9; for (const b of bs) { if (b === a) continue; const s = b.getBoundingClientRect(), dx = s.left + s.width / 2 - cx, dy = s.top + s.height / 2 - cy, [f, l] = k === 'ArrowLeft' ? [-dx, dy] : k === 'ArrowRight' ? [dx, dy] : k === 'ArrowUp' ? [-dy, dx] : [dy, dx]; if (f < 6) continue; const n = f + Math.abs(l) * (k === 'ArrowLeft' || k === 'ArrowRight' ? 6 : .6); if (n < md) { md = n; m = b; } } m?.focus({ preventScroll: true }); } });
   // OK do Magic Remote também pode chegar como clique no canvas.
   document.addEventListener('click', e => {
@@ -130,7 +152,7 @@ async function tv() {
 
   // ---- sala para o celular
   let sala = null, peer = null, direto = null; const avisaCel = () => sala?.pessoas?.forEach(p => sala.tela(p.pid, { dois: P.dois, preso: correndo(), rtc: rtcs[p.pid] })), correndo = () => fase === 'corre' || fase === 'contagem', rtcs = {};
-  (async () => { for (let n = 0; n < 6; n++) { try { const R = await rede(); sala = R.criarSala(cfg); direto = Direto.tv(d => { const [p, t] = [d[0] === '1', d.slice(1)]; recebe(t, p, true); }); const meu = pid => { if (peer === pid) return true; if (peer && now() - vistoCel < 4800) return false; peer = pid; return true; }; sala.aoMudar(() => { if (sala.qr && $('codigo').textContent !== sala.codigo) { $('qr').innerHTML = sala.qr; texto('codigo', sala.codigo); } avisaCel(); }); sala.ouvir('corpo/*', (v, k) => { const pid = k.split('/')[1]; if (typeof v === 'string' && meu(pid)) recebe(v.slice(1), v[0] === '1', false); }); sala.aoAcao((pid, d) => { if (!d || !meu(pid)) return; vistoCel = now(); if (d.a === 'buz') { buzina(); return; } if (d.a === 'rtc') direto.oferta(d.sdp, sdp => { rtcs[pid] = sdp; sala.tela(pid, { dois: P.dois, preso: correndo(), rtc: sdp }); }); }); await sala.iniciar(); if (!sala.erro) return; } catch (e) { console.warn('sala', e); } texto('codigo', 'sem internet'); await new Promise(r => setTimeout(r, 4000)); } })();
+  (async () => { for (let n = 0; n < 6; n++) { try { const R = await rede(); sala = R.criarSala(cfg); direto = Direto.tv(d => { const [p, t] = [d[0] === '1', d.slice(1)]; recebe(t, p, true); }); const meu = pid => { if (peer === pid) return true; if (peer && now() - vistoCel < 4800) return false; peer = pid; return true; }; sala.aoMudar(() => { if (sala.qr && $('codigo').textContent !== sala.codigo) { $('qr').innerHTML = sala.qr; texto('codigo', sala.codigo); } avisaCel(); }); sala.ouvir('corpo/*', (v, k) => { const pid = k.split('/')[1]; if (typeof v === 'string' && meu(pid)) recebe(v.slice(1), v[0] === '1', false); }); sala.aoAcao((pid, d) => { if (!d || !meu(pid)) return; vistoCel = now(); if (d.a === 'buz') { if (fase === 'titulo') tFase = now(); buzina(); return; } if (d.a === 'rtc') direto.oferta(d.sdp, sdp => { rtcs[pid] = sdp; sala.tela(pid, { dois: P.dois, preso: correndo(), rtc: sdp }); }); }); await sala.iniciar(); if (!sala.erro) return; } catch (e) { console.warn('sala', e); } texto('codigo', 'sem internet'); await new Promise(r => setTimeout(r, 4000)); } })();
 
   // ---- laço do jogo
   function comando(t) { if (t - teclaT > 1800) tecla.x = tecla.asas = tecla.baixo = 0; const k = t - teclaT < (temCorpo ? 2200 : 4000) || tecla.x || tecla.asas || tecla.baixo; if (k) return { ...tecla, x: tecla.x * .8, vivo: true, tecla: true }; const c = junta(P.dois ? ctl : [ctl[0]], t); return c || { x: 0, asas: 0, baixo: 0, vivo: !temCorpo }; }
@@ -165,13 +187,22 @@ async function tv() {
 
 async function celular() {
   mostra('celular'); document.documentElement.style.fontSize = '16px'; const R = await rede().catch(() => null), info = (m, ok) => { texto('m-info', m); $('m-info').classList.toggle('ok', !!ok); }; if (!R) { info('Sem internet. Confira e abra de novo.'); return; }
+  // Opção de emparelhamento para conferir o som antes de liberar a câmera.
+  let manual = q.get('controle') === '1';
   const C = R.entrar(cfg), direto = Direto.celular(sdp => C.acao({ a: 'rtc', sdp })); let est = '', msg = '', jaDir = false, env = 0, cod = q.get('sala') || '', tent = 0;
   const S = new Sensor($('m-video'), $('m-pontos'), { estado: (e, m) => { est = e; msg = m || ''; tela(); }, manda: (txt, perto) => { const t = now(), d = (perto ? '1' : '0') + txt; if (!direto.manda(d) && t - env >= 45 && C.conectado) { env = t; C.publicar('corpo/' + C.pid, d); } } });
-  const tela = () => { mostra('m-buz', C.conectado); mostra('m-form', !C.conectado && !C.ocupado && (!cod || !!C.erro)); mostra('m-ligar', est === 'erro'); texto('m-rede', C.conectado ? direto.aberto ? 'Ligado direto na TV' : 'Ligado na TV pela internet' : C.ocupado ? 'Conectando' : 'Sem TV'); if (est === 'erro') info(msg); else if (!C.conectado) info(C.erro && !C.ocupado ? C.erro : 'Conectando com a TV'); else if (est !== 'pronta') info(est === 'preparando' ? 'Preparando. Na primeira vez demora um pouco.' : 'Abrindo a câmera'); else info(S.perto ? 'Muito perto! Um passinho para trás.' : S.vendo ? 'Estou vendo! Agora olhe para a TV.' : 'Apareça na câmera, da cintura para cima.', S.vendo && !S.perto); };
-  const entra = async () => { if (C.ocupado || C.conectado) return; tent = now(); await C.conectar(cod, 'Câmera', true); tela(); if (C.conectado && !jaDir) { jaDir = true; direto.tenta(); } };
-  $('m-buz').onclick = () => { if (C.conectado) C.acao({ a:'buz' }); };
-  C.aoMudar(tela); C.aoTela(d => { if (d?.rtc) direto.resposta(d.rtc); if (typeof d?.dois === 'boolean') S.dois = d.dois; S.preso = !!d?.preso; }); $('m-codigo').value = cod; $('m-form').onsubmit = e => { e.preventDefault(); cod = $('m-codigo').value.trim().toUpperCase(); C.erro = ''; entra(); }; $('m-ligar').onclick = () => S.liga(); $('m-virar').onclick = () => { S.lado = S.lado === 'user' ? 'environment' : 'user'; $('m-quadro').classList.toggle('tras', S.lado !== 'user'); S.liga(); };
+  const tela = () => {
+    const pronta = C.conectado && !!C.sessao && C.tvPresente !== false;
+    mostra('m-manual',manual); mostra('m-video',!manual); mostra('m-pontos',!manual);
+    mostra('m-virar',!manual); mostra('m-buz',pronta); mostra('m-form', !C.conectado && !C.ocupado && (!cod || !!C.erro)); mostra('m-ligar', manual || est === 'erro'); texto('m-rede', C.conectado ? direto.aberto ? 'Ligado direto na TV' : 'Ligado na TV pela internet' : C.ocupado ? 'Conectando' : 'Sem TV'); if (C.conectado && !pronta) info('Aguardando a TV'); else if (est === 'erro') info(msg); else if (!C.conectado) info(C.erro && !C.ocupado ? C.erro : 'Conectando com a TV'); else if (manual) info('Teste a buzina ou ligue a câmera.',true); else if (est !== 'pronta') info(est === 'preparando' ? 'Preparando. Na primeira vez demora um pouco.' : 'Abrindo a câmera'); else info(S.perto ? 'Muito perto! Um passinho para trás.' : S.vendo ? 'Estou vendo! Agora olhe para a TV.' : 'Apareça na câmera, da cintura para cima.', S.vendo && !S.perto); };
+  const entra = async () => { if (C.ocupado || C.conectado) return; tent = now(); await C.conectar(cod, 'Câmera', true); tela(); if (C.conectado && !manual && !jaDir) { jaDir = true; direto.tenta(); } };
+  $('m-buz').onclick = () => { if (C.conectado && C.sessao) C.acao({ a:'buz' }); };
+  C.aoMudar(tela); C.aoTela(d => { if (d?.rtc) direto.resposta(d.rtc); if (typeof d?.dois === 'boolean') S.dois = d.dois; S.preso = !!d?.preso; }); $('m-codigo').value = cod; $('m-form').onsubmit = e => { e.preventDefault(); cod = $('m-codigo').value.trim().toUpperCase(); C.erro = ''; entra(); }; $('m-ligar').onclick = () => {
+    manual = false;
+    if (C.conectado && !jaDir) { jaDir=true; direto.tenta(); }
+    S.liga(); tela();
+  }; $('m-virar').onclick = () => { S.lado = S.lado === 'user' ? 'environment' : 'user'; $('m-quadro').classList.toggle('tras', S.lado !== 'user'); S.liga(); };
   $('m-quadro').onclick = e => { const v = S.v, r = v.getBoundingClientRect(), k = Math.min(r.width / (v.videoWidth || 1), r.height / (v.videoHeight || 1)), x = (e.clientX - r.left - r.width / 2) / ((v.videoWidth || 1) * k); S.toque = { x: .5 + (S.lado === 'user' ? -x : x), y: .5 + (e.clientY - r.top - r.height / 2) / ((v.videoHeight || 1) * k) }; };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) S.para(); else if (est !== 'erro') S.liga(); }); addEventListener('pagehide', () => S.para()); setInterval(() => { if (!C.conectado && !C.ocupado && cod.length === 4 && document.activeElement !== $('m-codigo') && now() - tent > 4000) entra(); if (C.conectado) C.acao({ a: 'vivo' }); tela(); }, 2500);
-  window.__cel = { S, C, direto }; S.liga(); if (cod) entra(); else tela();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) S.para(); else if (!manual && est !== 'erro') S.liga(); }); addEventListener('pagehide', () => S.para()); setInterval(() => { if (!C.conectado && !C.ocupado && cod.length === 4 && document.activeElement !== $('m-codigo') && now() - tent > 4000) entra(); if (C.conectado) C.acao({ a: 'vivo' }); tela(); }, 2500);
+  window.__cel = { S, C, direto }; if (!manual) S.liga(); if (cod) entra(); else tela();
 }

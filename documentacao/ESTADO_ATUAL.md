@@ -14,7 +14,7 @@
 
 **Goleiro Maluco v1 (02/01/2027):** `goleiro/`, dentro de **Jogos com Câmera**. Bolas, tortas, galinhas e outras coisas voam na direção da tela e a criança defende com as mãos; o que passa suja o vidro e ela limpa com a luva. 1 goleiro, 2 juntos ou um de cada vez; 5 campos, chuva de coisas e bola gigante no fim. Câmera = celular (QR) ou notebook; começa sozinho; não tem como perder. Testado só em navegador com câmera simulada; falta TV LG, celular e criança de verdade. Detalhes em `jogo-goleiro/README.md`.
 
-**Voa Carrinho v2.3 (02/01/2027)** com buzina dupla, desafios opcionais, som ambiente, fala espaçada e modo TV a 30 FPS como alvo. `carrinho/?v=23`, montanha-russa pilotada com o corpo (câmera do celular ou do notebook). Quem não vira na curva bate, com graça, e continua. Na TV usa o modo leve (luz gravada antes da largada). Detalhes em `jogo-carrinho/README.md`. Falta o teste na TV LG com criança.
+**Voa Carrinho v2.3.1 (02/01/2027)** com teste de buzina no menu, buzina dupla, desafios opcionais, som ambiente, fala espaçada e modo TV a 30 FPS como alvo. `carrinho/?v=231`, montanha-russa pilotada com o corpo (câmera do celular ou do notebook). Quem não vira na curva bate, com graça, e continua. Na TV usa o modo leve (luz gravada antes da largada). Detalhes em `jogo-carrinho/README.md`. Falta o teste na TV LG com criança.
 
 Nome da plataforma: **ACKER PLAY — Jogos em Família (TV & Celular)**.
 Versão do jogo Corrida dos Toques: 0.2.0 (18/11/2026: pilotos bichinhos, modos Clássica e Sinal Verde, ajuda para crianças, sons, locutor e pódio; ver ALTERACOES.md). Falta testar a v0.2 na TV LG física.

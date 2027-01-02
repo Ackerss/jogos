@@ -1,6 +1,13 @@
 # Voa Carrinho
 
-## Voa Carrinho 2.3 · 02/01/2027
+## Voa Carrinho 2.3.1 · 02/01/2027
+
+- No menu, “Testar buzina” toca o mesmo efeito da corrida. Um analisador temporário mede o sinal isolado da buzina antes da mixagem. A indicação não mede os alto-falantes nem o volume da TV. O teste não usa o microfone. A música desligada permanece em zero.
+- Na pista, “FOM FOM!” aparece no canto, sem cobrir o caminho. O medidor fica fora da corrida.
+- Na TV, https://ackerss.github.io/jogos/carrinho/?v=231 . Para testar o celular sem ativar a câmera, use https://ackerss.github.io/jogos/carrinho/?sala=&controle=1 e digite o código da TV. Toque em Buzinar e confira a indicação da TV. Ligar câmera ativa os gestos. O QR normal continua abrindo a câmera.
+- A atualização 2.3.1 inclui as alterações da 2.3 sobre a base 2.2. Nos testes locais, passaram 23 casos, incluindo sinal, silêncio e ausência da API de medição. Ainda falta medir a fluidez e ouvir na TV LG física.
+
+## Histórico da versão 2.3 · 02/01/2027
 
 - Um braço buzina, mesmo com a outra mão escondida. Para começar a voar mostre as duas mãos. Na corrida também vale OK, botão verde, clique na pista ou Buzinar no celular conectado. Para testar sem dirigir, levante um braço na tela de escolha ou use Buzinar no celular. Se aparecer o aviso vermelho, aperte OK na TV para liberar o som.
 - A buzina de dois toques reduz a música e a voz por um instante. Som.paisagem usa síntese Web Audio local para rodas, aves, ondas, vento, túneis, bolhas, cidade e espaço. Sem arquivos de áudio novos. Narração em português preservada com intervalos e menos comentários repetidos. Música, voz e ambiente têm botões separados. Os efeitos de ação continuam ligados.
