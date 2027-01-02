@@ -1,0 +1,9 @@
+// Desenha todas as figuras do jogo (3D de verdade, uma vez só) e guarda como imagem. Uso: node scripts/arte/gera.mjs [nomes...]
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright'), aqui = path.dirname(fileURLToPath(import.meta.url)), SA = process.env.SAIDA || '/tmp/figuras'; fs.mkdirSync(SA, { recursive: true });
+const BI = ['pato', 'sapo', 'porco', 'vaca', 'gato', 'pinguim', 'elefante', 'macaco', 'coelho', 'dino', 'polvo', 'galinha', 'leao', 'unicornio', 'et'];
+const L = {}; BI.forEach((n, i) => { L[n + '0'] = [i, 0, 1.13]; L[n + '1'] = [i, 1, 1.13]; }); Object.assign(L, { estrela0: [20, 0, 1.05], estrela1: [20, 1, 1.05], coracao0: [21, 0, 1], pum0: [22, 0, 1], meleca0: [23, 0, 1], magica0: [24, 0, 1], luva_a0: [30, 0, .95], luva_b0: [31, 0, .95], luva_m0: [32, 0, .95], piloto_a0: [33, 0, 1], piloto_a1: [33, 1, 1], piloto_b0: [34, 0, 1], piloto_b1: [34, 1, 1] });
+const so = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); await p.goto('file://' + path.join(aqui, 'render.html'));
+const T = +(process.env.T || 640), g = fs.readFileSync(path.join(aqui, 'figuras.glsl'), 'utf8'); await p.evaluate(g => monta(g + CORPO), g); const t0 = Date.now();
+for (const [n, [q, e, z]] of Object.entries(L)) { if (so.length && !so.some(s => n.startsWith(s))) continue; const u = await p.evaluate(([T, q, e, z]) => pinta(T, T, { Q: q, E: e, zoom: z }), [T, q, e, z]); fs.writeFileSync(`${SA}/${n}.png`, Buffer.from(u.split(',')[1], 'base64')); }
+console.log('pronto', Date.now() - t0, 'ms'); await b.close();
