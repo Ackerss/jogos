@@ -89,6 +89,7 @@
     var JOGOS = [
       {
         id: 'carrinho',
+        grupo: 'camera',
         nome: 'Voa Carrinho',
         link: './carrinho/',
         selo: 'Novo',
@@ -318,35 +319,57 @@
     ];
     var VAGAS_EM_BREVE = 0; // cartões "Em breve" no fim da lista (0 para esconder)
 
-    /* ---------- Pasta "Jogos testes" ----------
-       Jogos com grupo: 'testes' não aparecem na tela principal.
-       Ficam dentro do cartão "Jogos testes" (abre ./?lista=testes). */
-    var NA_PASTA_TESTES = /[?&]lista=testes\b/.test(location.search);
-    function artePasta(w, h) {
-      var m = Math.min(w, h), cx = w / 2, cy = h / 2;
-      var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice">' +
-        '<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2140"/><stop offset="1" stop-color="#090b18"/></linearGradient></defs>' +
-        '<rect width="' + w + '" height="' + h + '" fill="url(#f)"/>' +
-        '<g transform="translate(' + cx + ' ' + cy + ') scale(' + (m / 400) + ')" stroke="#9aa6d8" stroke-width="10" stroke-linejoin="round" fill="none">' +
-        '<path d="M-120 -70h80l25 25h135a10 10 0 0 1 10 10v135a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-160a10 10 0 0 1 10-10z" fill="#2a3160"/>' +
-        '<path d="M-35 20h70M-35 55h45" stroke-linecap="round"/></g></svg>';
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    /* ---------- Pastas ----------
+       Um jogo com grupo: 'camera' ou 'testes' não aparece na tela principal:
+       fica dentro do cartão da pasta (abre ./?lista=camera ou ./?lista=testes).
+       Jogo novo por movimento = bloco em JOGOS com grupo: 'camera'. */
+    function svgFundo(w, h, c1, c2, dentro) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice">' +
+        '<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
+        '<radialGradient id="b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".85" stop-color="#8ff0ff" stop-opacity=".22"/><stop offset="1" stop-color="#ffd0f4" stop-opacity=".8"/></radialGradient></defs>' +
+        '<rect width="' + w + '" height="' + h + '" fill="url(#f)"/>' + dentro + '</svg>');
     }
-    var testes = JOGOS.filter(function (j) { return j.grupo === 'testes'; });
-    if (NA_PASTA_TESTES) {
+    function artePasta(w, h) {
+      return svgFundo(w, h, '#1b2140', '#090b18', '<g transform="translate(' + (w / 2) + ' ' + (h / 2) + ') scale(' + (Math.min(w, h) / 400) + ')" stroke="#9aa6d8" stroke-width="10" stroke-linejoin="round" fill="none">' +
+        '<path d="M-120 -70h80l25 25h135a10 10 0 0 1 10 10v135a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-160a10 10 0 0 1 10-10z" fill="#2a3160"/>' +
+        '<path d="M-35 20h70M-35 55h45" stroke-linecap="round"/></g>');
+    }
+    // Duas crianças de braços para cima, vistas pelo celular, com bolhas em volta
+    function arteCamera(w, h) {
+      function crianca(x, y, k, cor, a) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -6L-34 -40L' + (-44 - a) + ' -86M0 -6L34 -40L' + (44 + a) + ' -86" stroke="' + cor + '" stroke-width="21"/><path d="M0 0V74" stroke="' + cor + '" stroke-width="44"/><circle cx="' + (-44 - a) + '" cy="-90" r="13" fill="#ffe3c4"/><circle cx="' + (44 + a) + '" cy="-90" r="13" fill="#ffe3c4"/><circle cy="-56" r="31" fill="#ffe3c4"/><path d="M-11 -50q11 13 22 0" stroke="#7a3b20" stroke-width="5"/><circle cx="-11" cy="-62" r="4" fill="#2b1a12"/><circle cx="11" cy="-62" r="4" fill="#2b1a12"/><path d="M-30 -62a31 31 0 0 1 60 0q-30 -16 -60 0z" fill="#5b3017"/></g>';
+      }
+      var b = [[-92, -118, 30], [96, -128, 22], [4, -140, 17], [-118, -20, 15], [120, -30, 19], [62, 108, 12], [-70, 112, 15]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="url(#b)"/>'; }).join('');
+      return svgFundo(w, h, '#12b3c4', '#0a3f7c', '<g transform="translate(' + (w > h ? w * .74 : w / 2) + ' ' + (w > h ? h * .36 : h / 2) + ') scale(' + (Math.min(w, h) / (w > h ? 420 : 300)) + ')">' + crianca(-48, 40, .95, '#ef4a3a', 2) + crianca(56, 52, .86, '#ffc21f', -4) + b +
+        '<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M-136 -142v-30h30M136 -142v-30h-30M-136 142v30h30M136 142v30h-30"/></g></g>');
+    }
+    var PASTAS = {
+      camera: {
+        nome: 'Jogos com Câmera', selo: 'Novo', cor: '#37d3e6', capa: arteCamera(300, 400), fundo: arteCamera(1600, 900), primeiro: true,
+        fichas: function (n) { return [{ icone: 'raio', texto: 'Jogue com o corpo' }, { icone: 'pessoas', texto: n + (n > 1 ? ' jogos' : ' jogo') }]; },
+        resumo: 'Sem controle na mão: a câmera do celular vê quem está brincando e o corpo vira o controle.',
+        extra: 'Apoie o celular deitado embaixo da TV. A imagem da câmera não sai do aparelho.'
+      },
+      testes: {
+        nome: 'Jogos testes', selo: '', cor: '#9aa6d8', capa: artePasta(300, 400), fundo: artePasta(1600, 900), primeiro: false,
+        fichas: function (n) { return [{ icone: 'raio', texto: n + ' jogos em teste' }]; },
+        resumo: 'Jogos ainda em teste, guardados aqui.', extra: ''
+      }
+    };
+    var PASTA = (/[?&]lista=(camera|testes)\b/.exec(location.search) || [])[1] || '', TODOS = JOGOS;
+    function doGrupo(g) { return TODOS.filter(function (j) { return (j.grupo || '') === g; }); }
+    if (PASTA) {
       JOGOS = [{
         id: 'voltar', nome: '‹ Voltar', link: './', selo: '',
         fichas: [{ icone: 'raio', texto: 'tela principal' }],
         resumo: 'Volta para a tela principal do ACKER PLAY.', extra: '',
-        capa: artePasta(300, 400), fundo: artePasta(1600, 900), cor: '#9aa6d8', estilo: ''
-      }].concat(testes);
+        capa: PASTAS[PASTA].capa, fundo: PASTAS[PASTA].fundo, cor: PASTAS[PASTA].cor, estilo: ''
+      }].concat(doGrupo(PASTA));
     } else {
-      JOGOS = JOGOS.filter(function (j) { return j.grupo !== 'testes'; });
-      if (testes.length) JOGOS.push({
-        id: 'pasta-testes', nome: 'Jogos testes', link: './?lista=testes', selo: '',
-        fichas: [{ icone: 'raio', texto: testes.length + ' jogos em teste' }],
-        resumo: 'Jogos ainda em teste, guardados aqui.', extra: '',
-        capa: artePasta(300, 400), fundo: artePasta(1600, 900), cor: '#9aa6d8', estilo: ''
+      JOGOS = doGrupo('');
+      Object.keys(PASTAS).forEach(function (g) {
+        var p = PASTAS[g], n = doGrupo(g).length;
+        if (n) JOGOS[p.primeiro ? 'unshift' : 'push']({ id: 'pasta-' + g, pasta: true, nome: p.nome, link: './?lista=' + g, selo: p.selo, fichas: p.fichas(n), resumo: p.resumo, extra: p.extra, capa: p.capa, fundo: p.fundo, cor: p.cor, estilo: '' });
       });
     }
 
@@ -406,7 +429,11 @@
     /* ---------- Montagem ---------- */
     var $ = function (id) { return document.getElementById(id); };
     var prateleira = $('prateleira'), botaoJogar = $('botao-jogar'), destaque = $('destaque');
-    if (NA_PASTA_TESTES) { $('titulo-jogos').textContent = 'Jogos testes'; document.title = 'Jogos testes — ACKER PLAY'; }
+    if (PASTA) { $('titulo-jogos').textContent = PASTAS[PASTA].nome; document.title = PASTAS[PASTA].nome + ' — ACKER PLAY'; }
+    if (PASTA === 'camera') {
+      var passos = document.querySelectorAll('.passos li span:last-child');
+      passos[1].innerHTML = 'Aponte a câmera do <b>celular</b> para o <b>QR Code</b>'; passos[2].innerHTML = 'Apoie o celular <b>deitado, embaixo da TV</b>, e brinque';
+    }
     var camadas = document.querySelectorAll('.palco-arte'), camadaAtiva = 0;
     var cartoes = [], atual = -1;
     var modoTV = window.matchMedia && matchMedia('(min-width: 900px) and (orientation: landscape)').matches &&
@@ -453,7 +480,7 @@
       $('destaque-resumo').textContent = j.resumo || '';
       $('destaque-extra').textContent = j.extra || '';
       botaoJogar.href = j.link;
-      botaoJogar.querySelector('span').textContent = j.id === 'pasta-testes' ? 'Abrir' : (j.id === 'voltar' ? 'Voltar' : 'Jogar');
+      botaoJogar.querySelector('span').textContent = j.pasta ? 'Abrir' : (j.id === 'voltar' ? 'Voltar' : 'Jogar');
       botaoJogar.setAttribute('aria-label', 'Jogar ' + j.nome);
       destaque.classList.remove('entrando'); void destaque.offsetWidth; destaque.classList.add('entrando');
 
@@ -474,7 +501,7 @@
       var k = e.keyCode, el = document.activeElement;
       var noCartao = el && el.classList && el.classList.contains('cartao');
       var noBotao = el === botaoJogar;
-      if (NA_PASTA_TESTES && (k === 461 || k === 8 || k === 27)) { location.href = './'; e.preventDefault(); return; } // Voltar do controle
+      if (PASTA && (k === 461 || k === 8 || k === 27)) { location.href = './'; e.preventDefault(); return; } // Voltar do controle
       if (k === 37 || k === 39) {                       // ◀ ▶ troca de jogo
         var n = Math.max(0, Math.min(cartoes.length - 1, atual + (k === 39 ? 1 : -1)));
         if (noBotao) selecionar(n); else focar(cartoes[n]);
@@ -489,9 +516,11 @@
     });
 
     /* ---------- Início: volta ao último jogo escolhido ---------- */
-    var inicial = 0;
+    var inicial = PASTA ? 1 : 0;
     try {
       var ultimo = localStorage.getItem('ackerplay.ultimoJogo');
+      // voltou de um jogo que mora numa pasta: a tela principal marca o cartão da pasta
+      if (!PASTA) TODOS.forEach(function (j) { if (j.id === ultimo && j.grupo) ultimo = 'pasta-' + j.grupo; });
       JOGOS.forEach(function (j, i) { if (j.id === ultimo) inicial = i; });
     } catch (e) { /* sem armazenamento */ }
     selecionar(inicial);
