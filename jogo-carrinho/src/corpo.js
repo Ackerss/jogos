@@ -40,7 +40,7 @@ const muitoPerto=(poses,aspect)=>(poses||[]).some(p=>{if(!vis(p[0],.5))return fa
 class Corpo{
  constructor(){this.zera()}
  zera(){
-  this.t=null;this.visto=-1e9;this.U=0;this.y0=null;this.ultY=0;this.vy=0;this.estado='busca';this.desde=null;this.s=null;
+  this.t=null;this.visto=-1e9;this.U=0;this.y0=null;this.ultY=0;this.vy=0;this.estado='busca';this.desde=null;this.s=null;this.pq=0;this.tro=undefined;
   this.f={cx:new Suave(1,2.2),drop:new Suave(1.5,.8),tilt:new Suave(1.2,1),head:new Suave(1.2,1)};
   this.m=[0,1].map(()=>({x:new Suave(1.7,1.1),y:new Suave(1.7,1.1),ex:new Suave(2,1),ey:new Suave(2,1),visto:-1e9,cru:null,salto:0}))
  }
@@ -57,7 +57,8 @@ class Corpo{
   // Altura dos ombros em pé: sobe rápido, desce bem devagar. Assim agachar é notado sem "calibrar".
   const alto=(this.y0-my)/U;this.y0+=(my-this.y0)*(1-Math.exp(-dt/(my<this.y0?.35:Math.abs(U/U0-1)>.004?1.6:9)));
   const q=vis(lm[23],.55)&&vis(lm[24],.55)?{x:(P(23).x+P(24).x)/2,y:(P(23).y+P(24).y)/2}:null;
-  const tilt=q&&q.y-my>.5*U?Math.atan2(q.x-mx,q.y-my):Math.atan2(b.y-a.y,Math.max(.01,a.x-b.x));
+  // inclinação = linha dos ombros misturada com a do tronco. O quadril some dentro da caixa: o peso dele muda devagar, sem dar salto.
+  const om=Math.atan2(b.y-a.y,Math.max(.01,a.x-b.x)),tem=q&&q.y-my>.5*U;if(novo)this.pq=tem?.55:0;this.pq+=((tem?.55:0)-this.pq)*(1-Math.exp(-dt/1.5));if(tem)this.tro=Math.atan2(q.x-mx,q.y-my);else if(this.tro!==undefined)this.tro+=(om-this.tro)*(1-Math.exp(-dt/.4));const tilt=om*(1-this.pq)+(this.tro??om)*this.pq;
   // lado: -1 = canto esquerdo da tela, 1 = canto direito. Pouco espaço na imagem = cada passo vale mais.
   const vale=lim(520/Math.max(.3,aspect/2/U-.75),210,520)/520;
   const f=this.f,s={cx:f.cx.passa((aspect/2-mx)/U*vale,dt),drop:f.drop.passa(lim((my-this.y0)/U,0,2),dt),tilt:f.tilt.passa(lim(tilt,-.7,.7),dt),head:f.head.passa(n?lim(-(n.x-mx)/U,-.8,.8):0,dt),jump:lim(alto,0,1.2),maos:[]};

@@ -27,3 +27,5 @@ export const PISTAS = [
     ['reto', 46], ['reto', 84, 38], ['curva', -80, 58], ['reto', 90, -34], ['reto', 30], ['loop', 12.5, 1], ['reto', 44], ['loop', 10.5, 1], ['reto', 50], ['curva', 90, 60, 8], ['reto', 50, 0, { z: 'portal' }], ['curva', -60, 60, 4, { z: 'portal' }], ['ondas', 92, 5, 2], ['curva', -70, 60, 10], ['reto', 80, -20], ['morro', 78, 14], ['curva', 80, 60], ['reto', 30], ['loop', 11, -1], ['reto', 50], ['ondas', 92, 4.6, 2], ['reto', 70]] }
 ];
 export const MUNDOS = ['vale', 'praia', 'neve', 'canion', 'cidade', 'espaco'];
+// quem senta no capacete depois da batida
+export const CARONA = { vale: 'galinha', praia: 'caranguejo', neve: 'pinguim', canion: 'cacto', cidade: 'torta', espaco: 'et' };

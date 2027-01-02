@@ -1,5 +1,13 @@
 # Registro de alterações
 
+## 02/01/2027: Voa Carrinho v2, batida de verdade e mais graça (Claude)
+Pedido do Jacson: testar reconhecimento, gráficos e diversão para 4 a 5 anos; conferir a física; quem não virar tem que bater mesmo, com emoção e graça.
+- **Curvas fortes:** a força empurra para fora. Sem virar, o carrinho derrapa e bate; capota, rodopia ou quica, o capacete voa, um bicho senta na cabeça e a corrida continua em 3 segundos. Não perde nada.
+- **Mais variedade:** caixas-surpresa com 6 efeitos que não se repetem em seguida, buzina (um braço só, ou OK no controle), bicho na pista que sai pulando com a buzina, 161 falas.
+- **Reconhecimento:** aprende a postura da criança antes da corrida e mistura ombros e tronco. Medido em 45 fotos de crianças com a cintura coberta e inclinação simulada: lado certo em 95% (direita) e 92% (esquerda), trocado em 3% (antes era 30%).
+- **Desempenho:** o vidro das lanternas fazia a neve ser desenhada duas vezes; corrigido, mais de 2 vezes mais rápido.
+- **Testado pela IA em navegador:** 15 testes; celular, notebook e dois pilotos com pessoa desenhada na câmera; as 12 pistas até o fim; revisão independente. **Falta o teste com criança, celular e TV LG,** e ninguém ouviu ainda narração e músicas.
+
 ## 01/01/2027: Voa Carrinho, montanha-russa pilotada com o corpo (Claude)
 Pedido do Jacson: um jogo como o do vídeo que ele mandou (criança numa caixa pilotando com o corpo), com gráficos melhores, câmera do celular ou do notebook, narrador de corrida em português e várias pistas.
 - **Jogo novo em `jogo-carrinho/`**, publicado em `carrinho/`, na tela principal. 6 mundos, 12 pistas que vão abrindo, 104 falas, 7 músicas originais, 1 ou 2 pilotos no mesmo carrinho.
