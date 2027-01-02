@@ -1,5 +1,12 @@
 # Registro de alterações
 
+## 02/01/2027: Goleiro Maluco v1, jogo novo de câmera (Claude)
+Pedido do Jacson: mais jogos em que a criança joga com o corpo, para brincar com um amigo na TV.
+- **Jogo novo em `jogo-goleiro/`**, publicado em `goleiro/`, dentro de Jogos com Câmera. 5 campos, 3 modos (1 goleiro, 2 juntos, um de cada vez), 103 falas, 3 músicas originais.
+- Mãos viram luvas na TV. O que passa suja o vidro e a criança limpa com a luva. No fim de cada fase, chuva de coisas e uma bola gigante para empurrar. Ajuda automática conforme a criança; não tem como perder.
+- Leve na TV por construção: cenário é imagem parada e os bichos são figuras 3D já desenhadas; nenhuma luz ou sombra é calculada na hora.
+- **Testado pela IA em navegador:** 11 testes de regras; partida com pessoa desenhada na câmera por celular, notebook e dois goleiros. **Falta medir na TV LG e testar com criança.** Ninguém ouviu ainda a narração e as músicas.
+
 ## Voa Carrinho 2.3 · 02/01/2027
 
 - Um braço buzina, mesmo com a outra mão escondida. Para começar a voar mostre as duas mãos. Na corrida também vale OK, botão verde, clique na pista ou Buzinar no celular conectado. Para testar sem dirigir, levante um braço na tela de escolha ou use Buzinar no celular. Se aparecer o aviso vermelho, aperte OK na TV para liberar o som.

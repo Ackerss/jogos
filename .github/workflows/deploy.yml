@@ -136,6 +136,14 @@ jobs:
           npm test
           cd ..
 
+      - name: Build and test Goleiro Maluco
+        run: |
+          cd jogo-goleiro
+          npm ci
+          npm run build
+          npm test
+          cd ..
+
       - name: Assemble site directory
         run: |
           mkdir -p _site
@@ -176,6 +184,9 @@ jobs:
           mkdir -p _site/bolhas
           cp -r jogo-bolhas/dist/* _site/bolhas/
           cp -r jogo-bolhas/arte _site/bolhas/
+          mkdir -p _site/goleiro
+          cp -r jogo-goleiro/dist/* _site/goleiro/
+          cp -r jogo-goleiro/arte _site/goleiro/
           mkdir -p _site/sitio
           cp -r jogo-sitio/index.html jogo-sitio/jogo.dat jogo-sitio/arte _site/sitio/
 

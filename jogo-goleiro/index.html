@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2136">
+<title>Goleiro Maluco</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff' stroke='%230d2136' stroke-width='2'/%3E%3Cpath d='M16 9l6 4.5-2.3 7h-7.4L10 13.5z' fill='%230d2136'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="jogo" hidden>
+  <div id="mundo">
+    <img id="fundo" alt="">
+    <div id="torcida"><i></i><i></i><i></i></div>
+    <div id="placa"></div>
+  </div>
+  <canvas id="tela" aria-label="Campo visto do gol"></canvas>
+
+  <section id="hud" hidden>
+    <div class="conta"><svg viewBox="0 0 64 64"><path d="M14 30V14a5 5 0 0110 0v-4a5 5 0 0110 0v4a5 5 0 0110 0v6a5 5 0 019 3v16c0 11-8 19-19 19S18 52 13 43L6 31c-2-5 4-8 7-4z" fill="#ffc21f"/></svg><b id="n-def">0</b></div>
+    <div class="trilha"><div class="nome" id="h-nome"></div><div class="barra"><i id="h-barra"></i></div></div>
+    <div class="conta est"><svg viewBox="0 0 32 32"><use href="#i-estrela"/></svg><b id="n-pts">0</b></div>
+  </section>
+  <div id="grande" aria-live="polite"></div>
+  <div id="aviso" hidden></div>
+  <div id="medidor" hidden></div>
+
+  <section id="titulo">
+    <div class="lado">
+      <h1><span>Goleiro</span><span>Maluco</span></h1>
+      <p id="t-linha">Defenda com as suas mãos de verdade!</p>
+      <div class="menu">
+        <button id="b-jogar" class="cheio">Jogar</button>
+        <button id="b-modo"></button>
+        <button id="b-musica"></button>
+        <button id="b-camera">Usar a câmera deste aparelho</button>
+      </div>
+      <div id="fases" role="list" aria-label="Fases"></div>
+    </div>
+    <aside id="cartao">
+      <b class="t">Use o celular como câmera</b>
+      <div id="qr"></div>
+      <p>Aponte a câmera do celular para o quadrado. Código <b id="codigo">····</b></p>
+    </aside>
+    <div id="chama" hidden><b id="chama-t"></b><span id="chama-p"></span></div>
+    <video id="v-local" playsinline muted hidden></video>
+  </section>
+
+  <section id="fim" hidden>
+    <div class="quadro">
+      <b class="t" id="f-nome"></b>
+      <img id="f-taca" alt="">
+      <h2 id="f-titulo"></h2>
+      <div class="linha" id="f-conta"></div>
+      <div class="menu"><button id="b-prox" class="cheio">Próxima fase</button><button id="b-denovo">De novo</button><button id="b-inicio">Início</button></div>
+    </div>
+    <div id="chama2"><b id="f-prox"></b></div>
+  </section>
+  <div id="cortina"><div><b id="k-nome">Goleiro Maluco</b><span id="k-sub">Arrumando o campo</span><i></i></div></div>
+</main>
+
+<main id="celular" hidden>
+  <header><b>Goleiro Maluco</b><span id="m-rede">Conectando</span></header>
+  <div id="m-quadro"><video id="m-video" playsinline muted></video><canvas id="m-pontos"></canvas></div>
+  <p id="m-info">Conectando com a TV</p>
+  <div class="menu"><button id="m-ligar" class="cheio" hidden>Ligar câmera</button><button id="m-virar">Trocar câmera</button></div>
+  <form id="m-form" hidden><label>Código que aparece na TV <input id="m-codigo" maxlength="4" autocapitalize="characters" autocomplete="off"></label><button class="cheio">Entrar</button></form>
+  <p class="nota">Deite o celular e apoie embaixo da TV, a uns 2 metros de quem vai brincar. A imagem da câmera não sai deste aparelho.</p>
+</main>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-estrela" viewBox="0 0 32 32"><path d="M16 2.5l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23.5 7.6 28.1l1.8-9.3-6.9-6.5 9.4-1.2z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol></svg>
+<script type="module" src="./src/principal.js"></script>
+</body>
+</html>
