@@ -7,7 +7,7 @@
 - O desafio ilustrado muda ao concluir e repetir a pista. Só usa eventos que já existem ali. Não há desconto ou bloqueio por errar. Traçados e recordes preservados.
 - Horizonte com relevo e cor por distância na malha existente. No navegador webOS, meta inicial de 30 quadros por segundo, nitidez adaptativa sem aumento na corrida. Pressione 0 ou o botão vermelho para medir na TV. É uma meta, falta medição física.
 - Portal aponta para https://ackerss.github.io/jogos/carrinho/?v=23 e os arquivos compilados têm identificadores por conteúdo. A versão aparece no menu e no celular.
-- Testes locais de lógica passaram, incluindo os novos testes de gesto, som, ritmo e metas. Conferir em TV e celular físicos. Para restaurar, usar o histórico Git da pasta jogo-carrinho e reverter apenas o link do carrinho no portal.
+- Passaram 20 testes de lógica locais e todos os 21 testes no GitHub, incluindo recursos da pasta public. A publicação do commit 8fb746d falhou após o envio do pacote (primeiro ausente e depois duplicado). Esta execução usa um pacote novo. Conferir em TV e celular físicos. Para restaurar, usar o histórico Git da pasta jogo-carrinho e reverter apenas o link do carrinho no portal.
 
 ## 02/01/2027: Voa Carrinho v2.2, retorno do teste na TV (Claude)
 O Jacson testou a v2.1 na TV: mais leve e melhor de jogar, mas o gráfico ficou bem mais feio e a buzina com o braço não funcionou. Um amiguinho vai jogar junto.
