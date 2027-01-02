@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1745">
+<title>Estátua dos Bichos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%23ffc21f'/%3E%3Ccircle cx='11' cy='15' r='2.5'/%3E%3Ccircle cx='21' cy='15' r='2.5'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="jogo" hidden>
+  <div id="dia"></div><div id="noite"></div><div id="escuro"></div>
+  <canvas id="tela" aria-label="Palco com os bichinhos dançando"></canvas>
+
+  <section id="hud" hidden><div class="ficha" id="f0"></div><div class="ficha" id="f1"></div></section>
+  <div id="dica" hidden><svg viewBox="0 0 200 200"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="17"><path id="b-tronco"/><path id="b-bd"/><path id="b-be"/><circle id="b-cab" r="25" fill="#ffc21f" stroke="none"/></g></svg><b id="dica-txt"></b></div>
+  <div id="grande" aria-live="polite"></div>
+  <div id="aviso" hidden></div>
+  <div id="medidor" hidden></div>
+
+  <section id="titulo">
+    <div class="lado">
+      <h1><span>Estátua</span><span>dos Bichos</span></h1>
+      <p id="t-linha">Dance com a música. Quando ela parar, ninguém se mexe!</p>
+      <div class="menu">
+        <button id="b-jogar" class="cheio">Jogar</button>
+        <button id="b-camera">Usar a câmera deste aparelho</button>
+        <button id="b-trocar">Trocar bichos</button>
+        <button id="b-quantos"></button>
+        <button id="b-musica"></button>
+      </div>
+    </div>
+    <aside id="cartao">
+      <div id="c-qr">
+        <b class="t">Use o celular como câmera</b>
+        <div id="qr"></div>
+        <p>Aponte a câmera do celular para o quadrado. Código <b id="codigo">····</b></p>
+      </div>
+      <div id="c-ok" hidden>
+        <b class="t" id="ok-t">Celular conectado!</b>
+        <div class="anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle id="anel" cx="60" cy="60" r="52"/></svg><svg class="pe" viewBox="0 0 200 200"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="17"><path d="M100 92V150M100 100L64 74L58 28M100 100L136 74L142 28"/><circle cx="100" cy="60" r="25" fill="#ffc21f" stroke="none"/></g></svg></div>
+        <p id="ok-p">Apareçam na câmera, da cintura para cima.</p>
+      </div>
+      <video id="v-local" playsinline muted hidden></video>
+    </aside>
+  </section>
+
+  <section id="fim" hidden>
+    <div class="premio" id="p0"></div>
+    <div class="meio"><div class="anel mini" id="f-gesto" hidden><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle id="anel2" cx="60" cy="60" r="52"/></svg><svg class="pe" viewBox="0 0 200 200"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="17"><path d="M100 92V150M100 100L64 74L58 28M100 100L136 74L142 28"/><circle cx="100" cy="60" r="25" fill="#ffc21f" stroke="none"/></g></svg></div><div class="menu"><button id="b-denovo" class="cheio">De novo</button><button id="b-inicio">Início</button></div></div>
+    <div class="premio" id="p1"></div>
+  </section>
+  <div id="cortina"><div><b>Estátua dos Bichos</b><span id="k-sub">Arrumando o baile</span><i><u id="k-barra"></u></i></div></div>
+</main>
+
+<main id="celular" hidden>
+  <header><b>Estátua dos Bichos</b><span id="m-rede">Conectando</span></header>
+  <div id="m-quadro"><video id="m-video" playsinline muted></video><canvas id="m-pontos"></canvas></div>
+  <p id="m-info">Conectando com a TV</p>
+  <div class="menu"><button id="m-ligar" class="cheio" hidden>Ligar câmera</button><button id="m-virar">Trocar câmera</button></div>
+  <form id="m-form" hidden><label>Código que aparece na TV <input id="m-codigo" maxlength="4" autocapitalize="characters" autocomplete="off"></label><button class="cheio">Entrar</button></form>
+  <p class="nota">Deite o celular e apoie embaixo da TV, a uns 2 metros das crianças, uma ao lado da outra. A imagem da câmera não sai deste aparelho.</p>
+</main>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-estrela" viewBox="0 0 32 32"><path d="M16 2.5l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23.5 7.6 28.1l1.8-9.3-6.9-6.5 9.4-1.2z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="i-gota" viewBox="0 0 32 32"><path d="M16 3c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z" fill="currentColor"/><path d="M11 19a5 5 0 0 0 4 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol></svg>
+<script type="module" src="./src/principal.js"></script>
+</body>
+</html>

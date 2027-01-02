@@ -120,6 +120,14 @@ jobs:
           npm test
           cd ..
 
+      - name: Build and test Estátua dos Bichos
+        run: |
+          cd jogo-estatua
+          npm ci
+          npm run build
+          npm test
+          cd ..
+
       - name: Assemble site directory
         run: |
           mkdir -p _site
@@ -154,6 +162,9 @@ jobs:
           mkdir -p _site/carrinho
           cp -r jogo-carrinho/dist/* _site/carrinho/
           cp -r jogo-carrinho/arte _site/carrinho/
+          mkdir -p _site/estatua
+          cp -r jogo-estatua/dist/* _site/estatua/
+          cp -r jogo-estatua/arte/* _site/estatua/arte/
           mkdir -p _site/sitio
           cp -r jogo-sitio/index.html jogo-sitio/jogo.dat jogo-sitio/arte _site/sitio/
 
