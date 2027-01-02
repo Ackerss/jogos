@@ -10,6 +10,8 @@
 
 **Jogos novos (18/11/2026, aguardando aprovação do PR):** Ponte do Desespero (`ponte/`), O Impostor (`impostor/`) e Mentira Convincente (`mentira/`). Cada um tem `README.md` na sua pasta, modo `?modo=pc` para testar no computador e ainda precisa de teste na TV LG física.
 
+**Estoura Bolhas v1 (02/01/2027):** `bolhas/`, dentro de **Jogos com Câmera**. As mãos da criança viram luvas gigantes na TV e estouram bolhas com bichos, estrelas e meleca; 1 ou 2 crianças (a segunda entra levantando a mão). 5 fases, chefe no fim de cada uma, narrador e músicas próprios. Câmera = celular (QR) ou notebook; começa sozinho. Testado só em navegador com câmera simulada; falta TV LG, celular e criança de verdade. Detalhes em `jogo-bolhas/README.md`.
+
 **Voa Carrinho v2.2 (02/01/2027):** `carrinho/`, montanha-russa pilotada com o corpo (câmera do celular ou do notebook). Quem não vira na curva bate, com graça, e continua. Na TV usa o modo leve (luz gravada antes da largada). Detalhes em `jogo-carrinho/README.md`. Falta o teste na TV LG com criança.
 
 Nome da plataforma: **ACKER PLAY — Jogos em Família (TV & Celular)**.

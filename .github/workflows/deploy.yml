@@ -128,6 +128,14 @@ jobs:
           npm test
           cd ..
 
+      - name: Build and test Estoura Bolhas
+        run: |
+          cd jogo-bolhas
+          npm ci
+          npm run build
+          npm test
+          cd ..
+
       - name: Assemble site directory
         run: |
           mkdir -p _site
@@ -165,6 +173,9 @@ jobs:
           mkdir -p _site/estatua
           cp -r jogo-estatua/dist/* _site/estatua/
           cp -r jogo-estatua/arte/* _site/estatua/arte/
+          mkdir -p _site/bolhas
+          cp -r jogo-bolhas/dist/* _site/bolhas/
+          cp -r jogo-bolhas/arte _site/bolhas/
           mkdir -p _site/sitio
           cp -r jogo-sitio/index.html jogo-sitio/jogo.dat jogo-sitio/arte _site/sitio/
 
