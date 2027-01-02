@@ -88,5 +88,8 @@
  "bicho_cidade": ["Galinha na cidade! Buzina! Levanta um braço!"],
  "bicho_espaco": ["Tem um ET na pista! Buzina! Levanta um braço!"],
  "bicho_ok": ["Fom, fom! Saiu pulando! Que susto!", "Fom, fom! Obrigado, piloto!", "Saiu voando! Tchauzinho!"],
- "bicho_pulo": ["Eita! Pulou por cima da gente!", "Ufa! Que pulo foi esse?"]
+ "bicho_pulo": ["Eita! Pulou por cima da gente!", "Ufa! Que pulo foi esse?"],
+ "escolhe": ["Quem vai pilotar? Incline para um lado para escolher, e levante os braços para começar!"],
+ "troca": ["Quem vai agora? Incline para escolher o piloto, e braços para o alto!"],
+ "trocou": ["Piloto novo no carrinho!", "Trocou! Agora é com você, piloto!"]
 }

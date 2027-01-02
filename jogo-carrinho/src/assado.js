@@ -1,23 +1,23 @@
 // Luz pronta: antes da largada, com a cortina fechada, desenha uma vez a luz e a sombra do mundo e guarda em imagens. Na corrida é só ler.
 import * as T from 'three';
-import { LUZ, NEVOA, liga, vsFlora, sombraFlora } from './mats.js';
+import { LUZ, NEVOA, CUBO, liga, vsFlora, sombraFlora } from './mats.js';
 
 // folha com os 8 lados de cada planta, já iluminada pelo sol desta pista
 const telaQ = new T.Mesh(new T.PlaneGeometry(2, 2), null), cenaQ = new T.Scene(), camQ = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); telaQ.frustumCulled = false; cenaQ.add(telaQ);
 export function assaFlora(r, inf, mapa, normal, { luz = 1.35, tom = '#fff', neve = 0 }) {
   const oito = inf.v === 8, W = mapa.image.width, H = mapa.image.height, rt = new T.WebGLRenderTarget(W, H, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
-  const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: T.NoBlending, uniforms: { map: { value: mapa }, tNor: { value: normal }, cor: { value: new T.Color(tom) }, uCeu: LUZ.uCeu, uChao: LUZ.uChao, uSol: LUZ.uSol, uSolC: LUZ.uSolC }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D map,tNor;uniform vec3 cor,uCeu,uChao,uSol,uSolC;
+  const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: T.NoBlending, uniforms: { map: { value: mapa }, tNor: { value: normal }, cor: { value: new T.Color(tom) }, uCeu: LUZ.uCeu, uChao: LUZ.uChao, uSol: LUZ.uSol, uSolC: LUZ.uSolC, uAmb: LUZ.uAmb }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D map,tNor;uniform vec3 cor,uCeu,uChao,uSol,uSolC;${CUBO}
 void main(){ vec4 tx=textureLod(map,u,0.); vec3 nn=textureLod(tNor,u,0.).xyz*2.-1.; ${oito ? 'float i=floor(u.x*4.)+(1.-floor(u.y*2.))*4.,a=i*.7853982;vec2 q=fract(u*vec2(4.,2.));' : 'float a=.6;vec2 q=u;nn=mix(nn,vec3(0.,1.,.2),.55);'}
 vec3 vC=vec3(sin(a),0.,cos(a)),vR=vec3(vC.z,0.,-vC.x); vec3 n=normalize(vR*nn.x+vec3(0.,1.,0.)*nn.y+vC*nn.z); vec3 c=tx.rgb*cor*${luz.toFixed(2)};
 ${neve ? `c=mix(c,vec3(.86,.91,.98),smoothstep(.30,.72,n.y+(tx.g-.3)*.9)*${neve.toFixed(2)});` : ''}
 float ao=${oito ? '.45+.55*smoothstep(0.,.75,q.y)' : '.35+.65*smoothstep(0.,.6,q.y)'}; float tr=max(0.,dot(-vC,uSol))*.55+.12;
-vec3 L=c*(uSolC*.955*max(dot(n,uSol),0.)+mix(uChao,uCeu,n.y*.5+.5)*ao+uSolC*tr*ao*vec3(1.05,1.1,.6)*.42); gl_FragColor=vec4(sqrt(clamp(L*.5,0.,1.)),tx.a); }` });
+vec3 L=c*(uSolC*.955*max(dot(n,uSol),0.)+mix(uChao,uCeu,n.y*.5+.5)*ao+cubo(n)+uSolC*tr*ao*vec3(1.05,1.1,.6)*.42); gl_FragColor=vec4(sqrt(clamp(L*.5,0.,1.)),tx.a); }` });
   telaQ.material = m; const ant = r.getRenderTarget(), ac = r.autoClear; r.autoClear = true; r.setRenderTarget(rt); r.render(cenaQ, camQ); r.setRenderTarget(ant); r.autoClear = ac; m.dispose(); mapa.dispose(); normal.dispose(); return rt;
 }
 // foto do chão com o relevo já iluminado por este sol (uma leitura em vez de duas e nenhuma conta)
 export function assaDetalhe(r, mapa, normal, forca = 1.5) {
   const W = mapa.image.width, rt = new T.WebGLRenderTarget(W, mapa.image.height, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }); rt.texture.anisotropy = 4;
-  const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: T.NoBlending, uniforms: { map: { value: mapa }, tNor: { value: normal }, uCeu: LUZ.uCeu, uChao: LUZ.uChao, uSol: LUZ.uSol, uSolC: LUZ.uSolC }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D map,tNor;uniform vec3 uCeu,uChao,uSol,uSolC;void main(){vec3 n=textureLod(tNor,u,0.).xyz*2.-1.;n=normalize(vec3(n.x*${forca.toFixed(2)},n.z,n.y*${forca.toFixed(2)}));float S=uSolC.g,A=uCeu.g;float q=(S*max(dot(n,uSol),0.)+mix(uChao.g,A,n.y*.5+.5))/(S*max(uSol.y,.15)+A);gl_FragColor=vec4(sqrt(clamp(textureLod(map,u,0.).rgb*q*.5,0.,1.)),1.);}` });
+  const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: T.NoBlending, uniforms: { map: { value: mapa }, tNor: { value: normal }, uCeu: LUZ.uCeu, uChao: LUZ.uChao, uSol: LUZ.uSol, uSolC: LUZ.uSolC, uAmb: LUZ.uAmb }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D map,tNor;uniform vec3 uCeu,uChao,uSol,uSolC;${CUBO}void main(){vec3 n=textureLod(tNor,u,0.).xyz*2.-1.;n=normalize(vec3(n.x*${forca.toFixed(2)},n.z,n.y*${forca.toFixed(2)}));float S=uSolC.g,A=uCeu.g+uAmb[2].g;float q=(S*max(dot(n,uSol),0.)+mix(uChao.g,uCeu.g,n.y*.5+.5)+cubo(n).g)/(S*max(uSol.y,.15)+A);gl_FragColor=vec4(sqrt(clamp(textureLod(map,u,0.).rgb*q*.5,0.,1.)),1.);}` });
   telaQ.material = m; const ant = r.getRenderTarget(), ac = r.autoClear; r.autoClear = true; r.setRenderTarget(rt); r.render(cenaQ, camQ); r.setRenderTarget(ant); r.autoClear = ac; m.dispose(); return rt;
 }
 // planta no modo leve: uma leitura de imagem e nenhuma conta de luz

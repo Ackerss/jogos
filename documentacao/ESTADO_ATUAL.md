@@ -10,7 +10,7 @@
 
 **Jogos novos (18/11/2026, aguardando aprovação do PR):** Ponte do Desespero (`ponte/`), O Impostor (`impostor/`) e Mentira Convincente (`mentira/`). Cada um tem `README.md` na sua pasta, modo `?modo=pc` para testar no computador e ainda precisa de teste na TV LG física.
 
-**Voa Carrinho v2.1 (02/01/2027):** `carrinho/`, montanha-russa pilotada com o corpo (câmera do celular ou do notebook). Quem não vira na curva bate, com graça, e continua. Na TV usa o modo leve (luz gravada antes da largada). Detalhes em `jogo-carrinho/README.md`. Falta o teste na TV LG com criança.
+**Voa Carrinho v2.2 (02/01/2027):** `carrinho/`, montanha-russa pilotada com o corpo (câmera do celular ou do notebook). Quem não vira na curva bate, com graça, e continua. Na TV usa o modo leve (luz gravada antes da largada). Detalhes em `jogo-carrinho/README.md`. Falta o teste na TV LG com criança.
 
 Nome da plataforma: **ACKER PLAY — Jogos em Família (TV & Celular)**.
 Versão do jogo Corrida dos Toques: 0.2.0 (18/11/2026: pilotos bichinhos, modos Clássica e Sinal Verde, ajuda para crianças, sons, locutor e pódio; ver ALTERACOES.md). Falta testar a v0.2 na TV LG física.

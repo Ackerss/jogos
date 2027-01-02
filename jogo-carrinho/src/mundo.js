@@ -3,7 +3,7 @@ import * as T from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LUZ, NEVOA, PERFIL, liga, padrao, simples, matTerreno, matChaoLeve, matFlora, malhaFlora, matCeu, matAgua } from './mats.js';
+import { LUZ, NEVOA, PERFIL, luzDoCeu, liga, padrao, simples, matTerreno, matChaoLeve, matFlora, malhaFlora, matCeu, matAgua } from './mats.js';
 import { assaDetalhe, assaFlora, matFloraLeve, assaMundo } from './assado.js';
 import { criaTerreno, fbm, ruido, PASSO } from './terreno.js';
 import { criaTrilho, criaTuneis } from './trilho.js';
@@ -54,14 +54,14 @@ export async function criaMundo(def, pi, renderer) {
   const nomes = ['chao_' + chaoN, 'rocha', 'pedra']; if (M === 'canion') nomes.push('rocha_canion'); nomes.push(M === 'praia' || M === 'neve' ? 'tabua_b' : 'tabua');
   const tex = {}; await Promise.all(nomes.flatMap(n => [textura(n).then(t => tex[n] = t), (!leve || n.startsWith('chao')) && textura(n + '_n', false).then(t => tex[n + '_n'] = t)]));
   // ---- céu e luz
-  const [tc, hdr] = await Promise.all([textura('ceu_' + def.id, true, false, 1), leve ? null : new HDRLoader().loadAsync(B + 'env_' + def.id + '.hdr')]); tc.wrapS = T.RepeatWrapping; tc.generateMipmaps = false; tc.minFilter = T.LinearFilter;
+  const [tc, hdr] = await Promise.all([textura('ceu_' + def.id, true, false, 1), new HDRLoader().loadAsync(B + 'env_' + def.id + '.hdr')]); tc.wrapS = T.RepeatWrapping; tc.generateMipmaps = false; tc.minFilter = T.LinearFilter;
   const sol = new T.Vector3(...C.sol).normalize(), solC = A.solC ? new T.Color(A.solC) : new T.Color().setRGB(...C.cor), nev = new T.Color(...C.nevoa);
   if (M === 'espaco') nev.multiplyScalar(.35); if (M === 'neve' && !A.noite) nev.setRGB(.80, .87, .95); if (M === 'vale' && !def.hora) nev.setRGB(.70, .81, .90); if (M === 'canion' && !def.hora) nev.setRGB(.80, .80, .80);
   const ceu = new T.Mesh(new T.SphereGeometry(50, 48, 24), matCeu(tc)); ceu.frustumCulled = false; ceu.renderOrder = leve ? 2 : -5; ceu.material.uniforms.cN.value.copy(nev); ceu.material.uniforms.uAur.value = A.aurora || 0; if (M === 'espaco') ceu.material.uniforms.uHz.value = 3; g.add(ceu); lixo.push(tc, ceu.material);
-  let env = null; if (hdr) { hdr.mapping = T.EquirectangularReflectionMapping; const pm = new T.PMREMGenerator(renderer); env = pm.fromEquirectangular(hdr); pm.dispose(); hdr.dispose(); lixo.push(env.texture, env); }
+  let env = null; if (leve) { luzDoCeu(hdr, A.env); hdr.dispose(); } else { hdr.mapping = T.EquirectangularReflectionMapping; const pm = new T.PMREMGenerator(renderer); env = pm.fromEquirectangular(hdr); pm.dispose(); hdr.dispose(); lixo.push(env.texture, env); }
   LUZ.uSol.value.copy(sol); LUZ.uSolC.value.copy(solC).multiplyScalar(A.sol / 3); const ze = new T.Color().setRGB(...C.zenite, T.SRGBColorSpace), ch = new T.Color().setRGB(...C.nevoa, T.SRGBColorSpace);
   const Lc = ze.clone().lerp(ch, .45), lum = Math.max(.05, Lc.r * .3 + Lc.g * .5 + Lc.b * .2); Lc.multiplyScalar(.95 / lum * (A.noite ? .32 : .62) * A.ceu); LUZ.uCeu.value.copy(Lc);
-  LUZ.uExtra.value.copy(Lc).multiplyScalar(A.noite ? M === 'neve' ? .25 : .7 : 0); const corChao = { vale: '#7d8a3c', praia: '#dcc39a', neve: '#dfe3ea', canion: '#c07a4a', cidade: '#3a3550', espaco: '#8a8a90' }[M]; LUZ.uChao.value.set(corChao).multiplyScalar(A.noite ? .16 : .42); NEVOA.fogSolDir.value.copy(sol); NEVOA.fogSolCor.value.copy(nev).lerp(new T.Color(...solC.clone().convertLinearToSRGB().toArray()), A.noite ? .15 : .62);
+  const corChao = { vale: '#7d8a3c', praia: '#dcc39a', neve: '#dfe3ea', canion: '#c07a4a', cidade: '#3a3550', espaco: '#8a8a90' }[M]; LUZ.uChao.value.set(corChao).multiplyScalar(A.noite ? .16 : .42); NEVOA.fogSolDir.value.copy(sol); NEVOA.fogSolCor.value.copy(nev).lerp(new T.Color(...solC.clone().convertLinearToSRGB().toArray()), A.noite ? .15 : .62);
   const neblina = new T.FogExp2(0, A.neb); neblina.color.setRGB(nev.r, nev.g, nev.b, T.SRGBColorSpace);
   const luz = new T.DirectionalLight(solC, A.sol); luz.castShadow = true; g.add(luz, luz.target);
 
