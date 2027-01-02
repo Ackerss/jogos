@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2136">
+<title>Estoura Bolhas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2337c9ef'/%3E%3Cpath d='M8 12a9 9 0 0 1 6-5' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="jogo" hidden>
+  <img class="fundo on" alt=""><img class="fundo" alt="">
+  <canvas id="tela" aria-label="Bolhas com bichinhos dentro"></canvas>
+  <section id="hud" hidden>
+    <div class="conta" id="h-bichos"><img alt="" src="./fig/galinha1.webp"><b id="n-bichos">0</b></div>
+    <div class="tubo"><i id="h-tubo"></i><img alt="" id="h-estrela" src="./fig/estrela0.webp"></div>
+    <div class="nome" id="h-nome"></div>
+  </section>
+  <div id="grande" aria-live="polite"></div>
+  <div id="aviso" hidden></div>
+  <div id="medidor" hidden></div>
+  <section id="titulo">
+    <div class="lado">
+      <h1><span>Estoura</span><span>Bolhas</span></h1>
+      <p id="t-linha">Suas mãos aparecem na TV. Encoste nas bolhas para soltar os bichos!</p>
+      <div class="menu"><button id="b-jogar" class="cheio">Jogar</button><button id="b-camera">Usar a câmera deste aparelho</button><button id="b-musica"></button></div>
+      <div id="fases" role="list" aria-label="Fases"></div>
+    </div>
+    <aside id="cartao">
+      <div id="c-qr"><b class="t">Use o celular como câmera</b><div id="qr"></div><p>Aponte a câmera do celular para o quadrado. Código <b id="codigo">····</b></p></div>
+      <div id="c-ok" hidden><b class="t" id="ok-t">Celular conectado!</b><p id="ok-p">Apareça na câmera, da cintura para cima.</p></div>
+      <video id="v-local" playsinline muted hidden></video>
+    </aside>
+  </section>
+  <section id="fim" hidden><div class="quadro"><b class="t" id="f-nome"></b><h2 id="f-titulo"></h2><div class="placar"><div id="f-a"><img alt="" src="./fig/piloto_a0.webp"><b></b><span></span></div><div id="f-b"><img alt="" src="./fig/piloto_b0.webp"><b></b><span></span></div></div><p id="f-prox"></p></div></section>
+  <div id="cortina"><div><b>Estoura Bolhas</b><span id="k-sub">Enchendo as bolhas</span><i></i></div></div>
+</main>
+<main id="celular" hidden>
+  <header><b>Estoura Bolhas</b><span id="m-rede">Conectando</span></header>
+  <div id="m-quadro"><video id="m-video" playsinline muted></video><canvas id="m-pontos"></canvas></div>
+  <p id="m-info">Conectando com a TV</p>
+  <div class="menu"><button id="m-ligar" class="cheio" hidden>Ligar câmera</button><button id="m-virar">Trocar câmera</button></div>
+  <form id="m-form" hidden><label>Código que aparece na TV <input id="m-codigo" maxlength="4" autocapitalize="characters" autocomplete="off"></label><button class="cheio">Entrar</button></form>
+  <p class="nota">Deite o celular e apoie embaixo da TV, a uns 2 metros de quem vai brincar. Para dois, a segunda criança levanta a mão. A imagem da câmera não sai deste aparelho.</p>
+</main>
+<script type="module" src="./src/principal.js"></script>
+</body>
+</html>
