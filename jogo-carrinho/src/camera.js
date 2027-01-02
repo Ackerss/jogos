@@ -2,7 +2,7 @@
 import { Corpo, quem, dupla, muitoPerto, escreveCorpo } from './corpo.js';
 const B = new URL('./', document.baseURI).href, now = () => performance.now();
 export class Sensor {
-  constructor(video, desenho, { manda, estado, leve = false }) { this.v = video; this.cv = desenho; this.c = desenho?.getContext('2d'); this.manda = manda; this.estado = estado; this.modelo = leve ? 'lite' : 'full'; this.vez = 0; this.corpos = [new Corpo(), new Corpo()]; this.antes = null; this.par = [null, null]; this.dois = false; this.lado = 'user'; this.toque = null; this.quer = false; this.fps = 0; this.colou = 0; }
+  constructor(video, desenho, { manda, estado, leve = false }) { this.v = video; this.cv = desenho; this.c = desenho?.getContext('2d'); this.manda = manda; this.estado = estado; this.modelo = leve ? 'lite' : 'full'; this.vez = 0; this.corpos = [new Corpo(), new Corpo()]; this.antes = null; this.par = [null, null]; this.dois = false; this.preso = false; this.lado = 'user'; this.toque = null; this.quer = false; this.fps = 0; this.colou = 0; }
   async carrega() {
     const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision'), w = await FilesetResolver.forVisionTasks(B + 'mp');
     const faz = (m, delegate) => PoseLandmarker.createFromOptions(w, { baseOptions: { modelAssetPath: B + 'modelo/' + m + '.task', delegate }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .45, minTrackingConfidence: .45, minPosePresenceConfidence: .45 });
@@ -23,7 +23,7 @@ export class Sensor {
     if (eu !== this.vez || !this.stream) return; const v = this.v, t = now(); if (v.readyState < 2 || v.currentTime === this.ult || !v.videoWidth) return this.laco(eu); this.ult = v.currentTime;
     let poses; try { poses = this.tarefa.detectForVideo(v, t).landmarks; } catch (e) { console.warn(e); this.tarefa = null; this.erros = (this.erros || 0) + 1; if (this.erros < 4) this.liga(); else this.estado('erro', 'A leitura da câmera parou. Toque em Ligar câmera.'); return; }
     const g = now() - t; if (++this.med > 8) this.gasto += g; if (this.med === 50 && this.modelo === 'full' && this.gasto / 42 > 40) { this.modelo = 'lite'; const velha = this.tarefa; this.tarefa = null; this.liga().then(() => velha.close?.()); return; }
-    const asp = v.videoWidth / v.videoHeight; let gente; if (this.dois) { this.par = dupla(poses, this.par, t, asp); gente = this.par.map(o => o && o.t === t ? o.p : null); } else { const a = quem(poses, this.antes, t, asp, this.toque); this.toque = null; if (a) this.antes = a; gente = [a?.p || null]; }
+    const asp = v.videoWidth / v.videoHeight; let gente; if (this.dois) { this.par = dupla(poses, this.par, t, asp); gente = this.par.map(o => o && o.t === t ? o.p : null); } else { const a = quem(poses, this.antes, t, asp, this.toque, this.preso); this.toque = null; if (a) this.antes = a; gente = [a?.p || null]; }
     this.colou = muitoPerto(poses, asp) ? this.colou || t : 0; const perto = this.colou && t - this.colou > 1200; const R = gente.map((p, i) => this.corpos[i].le(p, t, asp)), txt = R.map(r => r.s && r.estado === 'vendo' ? escreveCorpo(r.s) : '').join('|'); this.manda(txt, perto ? 1 : 0);
     if (++this.q && t - this.marca > 1000) { this.fps = Math.round(this.q * 1000 / (t - this.marca)); this.q = 0; this.marca = t; } this.vendo = R.some(r => r.estado === 'vendo' && r.s); this.perto = perto; if (this.cv) this.desenha(gente, R); this.cada?.(); this.laco(eu);
   }

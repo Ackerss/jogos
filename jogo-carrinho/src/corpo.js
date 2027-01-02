@@ -16,10 +16,14 @@ const meio=(p,aspect,t)=>({p,x:(p[11].x+p[12].x)/2,y:(p[11].y+p[12].y)/2,topo:p[
 // a é adulto perto de b? Cabeça bem mais alta e corpo não menor.
 const adulto=(a,b)=>a.h>b.h*1.05&&b.topo-a.topo>.8*b.h;
 const nota=(o,ag=0)=>o.h*6-Math.abs(o.x-.5)*.8+Math.min(1,ag);
-function quem(poses,antes,t,aspect,toque){
+// braços para o alto = "sou eu que vou jogar"
+const ergueu=o=>[[11,15],[12,16]].every(([s,w])=>vis(o.p[w],.35)&&o.p[s].y-o.p[w].y>.35*o.h);
+// preso = corrida em andamento: ninguém toma o lugar de quem está pilotando, mesmo pulando do lado.
+function quem(poses,antes,t,aspect,toque,preso){
  const lista=(poses||[]).filter(p=>vis(p[11],.45)&&vis(p[12],.45)).map(p=>meio(p,aspect,t));
  if(toque&&lista.length)return lista.sort((a,b)=>Math.hypot(a.x-toque.x,a.y-toque.y)-Math.hypot(b.x-toque.x,b.y-toque.y))[0];
- if(antes&&t-antes.t<1800){
+ if(!preso&&antes&&lista.length>1){const d=o=>Math.hypot((o.x-antes.x)*aspect,o.y-antes.y),eu=[...lista].sort((a,b)=>d(a)-d(b))[0];if(!ergueu(eu)){const n=lista.find(o=>o!==eu&&o.h>.045&&ergueu(o));if(n)return n}}
+ if(antes&&t-antes.t<(preso?5000:1800)){
   const dist=o=>Math.hypot((o.x-antes.x)*aspect,o.y-antes.y)/antes.h,max=1.5+(t-antes.t)/350;
   const eu=lista.filter(o=>dist(o)<max&&o.h/antes.h>.55&&o.h/antes.h<1.8).sort((a,b)=>dist(a)-dist(b))[0]||null,outro=eu&&lista.find(o=>o!==eu&&o.h>.045);
   if(eu){
@@ -28,7 +32,7 @@ function quem(poses,antes,t,aspect,toque){
    eu.ag=mexe(eu,antes);
    if(outro){const v=antes.outro&&t-antes.outro.t<600&&Math.hypot(antes.outro.x-outro.x,antes.outro.y-outro.y)<outro.h*2?antes.outro:null;outro.ag=mexe(outro,v);
     const troca=!adulto(outro,eu)&&(adulto(eu,outro)||nota(outro,outro.ag)>nota(eu,eu.ag)+.45);outro.desde=troca?v?.desde??t:null;
-    if(troca&&t-outro.desde>1200){const {desde,...o}=outro;return o}
+    if(troca&&!preso&&t-outro.desde>1200){const {desde,...o}=outro;return o}
     eu.outro=outro}
   }
   return eu

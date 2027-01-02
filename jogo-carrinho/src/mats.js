@@ -1,9 +1,16 @@
 // Materiais do mundo. Tudo que é "natureza" usa a mesma conta de luz barata: sol com sombra + luz do céu + luz que volta do chão.
 import * as T from 'three';
 export const LUZ = { uT: { value: 0 }, uCeu: { value: new T.Color(.5, .6, .8) }, uChao: { value: new T.Color(.25, .25, .15) }, uSol: { value: new T.Vector3(0, 1, 0) }, uSolC: { value: new T.Color(1, 1, 1) }, uLonge: { value: 70 }, uMar: { value: -999 }, uMarC: { value: new T.Color(.05, .35, .45) }, uCam: { value: new T.Vector3() },
-  uFoco: { value: new T.Vector4(0, 0, 0, 0) }, uEsc: { value: 1 }, uVis: { value: 1 }, uTun: { value: 1 }, uExtra: { value: new T.Color(0, 0, 0) }, tFaixa: { value: null }, tAssado: { value: null }, uRegB: { value: new T.Vector4() } };
+  uFoco: { value: new T.Vector4(0, 0, 0, 0) }, uEsc: { value: 1 }, uVis: { value: 1 }, uTun: { value: 1 }, uAmb: { value: [0, 1, 2, 3, 4, 5].map(() => new T.Color(0, 0, 0)) }, tFaixa: { value: null }, tAssado: { value: null }, uRegB: { value: new T.Vector4() } };
 // leve = TV, celular e computador fraco: a luz do cenário é calculada uma vez, antes da largada, e só lida durante a corrida.
 export const PERFIL = { leve: false, movel: '' }, seg = (cheio, leve) => PERFIL.leve ? leve : cheio;
+// Luz que vem da foto do céu, resumida em 6 cores (uma por direção). É a mesma luz do modo cheio, sem precisar ler a foto a cada ponto.
+export const CUBO = '\nuniform vec3 uAmb[6];vec3 cubo(vec3 n){vec3 q=n*n;return q.x*(n.x>0.?uAmb[0]:uAmb[1])+q.y*(n.y>0.?uAmb[2]:uAmb[3])+q.z*(n.z>0.?uAmb[4]:uAmb[5]);}\n';
+export function luzDoCeu(hdr, forca) { const { data, width: W, height: H } = hdr.image, el = data.length / W / H, L = LUZ.uAmb.value.map(() => [0, 0, 0, 0]), le = data instanceof Uint16Array ? T.DataUtils.fromHalfFloat : v => v;
+  for (let j = 0; j < H; j++) { const la = (.5 - (j + .5) / H) * Math.PI, y = Math.sin(la), c = Math.cos(la); for (let i = 0; i < W; i++) { const lo = ((i + .5) / W - .5) * 2 * Math.PI, d = [Math.cos(lo) * c, y, Math.sin(lo) * c], k = (j * W + i) * el; for (let a = 0; a < 3; a++) { const q = L[a * 2 + (d[a] < 0 ? 1 : 0)], w = Math.abs(d[a]) * c; for (let n = 0; n < 3; n++) q[n] += le(data[k + n]) * w; q[3] += w; } } }
+  L.forEach((q, i) => LUZ.uAmb.value[i].setRGB(q[0] / q[3], q[1] / q[3], q[2] / q[3]).multiplyScalar(forca)); }
+// quanto um material liso ou fosco devolve do céu (mesma conta do Three)
+const DFG = '\nvec2 dfg(float r,float nv){vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;return vec2(-1.04,1.04)*a+q.zw;}\n';
 const AMB = `
 #include <lights_fragment_end>
 { vec3 nW=inverseTransformDirection(normal,viewMatrix); float h=nW.y*.5+.5; reflectedLight.indirectDiffuse+=mix(uChao,uCeu,h)*diffuseColor.rgb*aoV; }`;
@@ -54,34 +61,37 @@ export function liga(m, f) { const lv = PERFIL.leve && barato(m), id = (f ? 'f' 
 // Modo leve: a luz é somada nos cantos de cada triângulo, não em cada ponto da tela. Só o que brilha ganha conta por ponto.
 function barato(m) {
   if (m.userData.proprio || !m.isMeshLambertMaterial && !m.isMeshBasicMaterial && !m.isPointsMaterial) return null; m.defines = { ...(m.defines || {}), NEV_V: 1 }; if (!m.isMeshLambertMaterial) return { chave: 'v', troca() {} };
-  const br = m.userData.brilho ?? 0, flat = m.flatShading, mv = m.userData.movel || '', fx = m.userData.faixa || '';
-  return { chave: 'L' + (br ? br.toFixed(1) : '') + (flat ? 'f' : '') + mv + fx, troca(s) {
+  const rug = m.userData.rug ?? 1, met = m.userData.met ?? 0, R = rug.toFixed(3), ME = met.toFixed(3), br = rug < .45, flat = m.flatShading, mv = m.userData.movel || '', fx = m.userData.faixa || '', dois = m.side === T.DoubleSide;
+  return { chave: 'L' + R + ME + (flat ? 'f' : '') + mv + fx, troca(s) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-uniform vec3 uCeu,uChao,uSol,uSolC,uExtra;uniform vec4 uFoco;uniform float uEsc,uVis,uTun;varying vec3 vSolL,vAmbL;${fx ? 'attribute vec2 aS;varying vec2 vS;uniform sampler2D tFaixa;' + FAIXA : ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>
-{ vec3 nW=normalize((vec4(transformedNormal,0.)*viewMatrix).xyz), pW=cameraPosition+(vec4(mvPosition.xyz,0.)*viewMatrix).xyz; ${m.side === T.DoubleSide ? 'if(dot(nW,cameraPosition-pW)<0.)nW=-nW;' : ''}
+uniform vec3 uSol,uSolC;uniform vec4 uFoco;uniform float uEsc,uVis,uTun;varying vec3 vSolL,vAmbL,vEsp;${CUBO}${DFG}${fx ? 'attribute vec2 aS;varying vec2 vS;uniform sampler2D tFaixa;' + FAIXA : ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>
+{ vec3 nW=normalize((vec4(transformedNormal,0.)*viewMatrix).xyz), pW=cameraPosition+(vec4(mvPosition.xyz,0.)*viewMatrix).xyz, vW=normalize(cameraPosition-pW); ${dois ? 'if(dot(nW,vW)<0.)nW=-nW;' : ''}
  vSolL=uSolC*max(dot(nW,uSol),0.)*${mv === 'c' ? 'uVis' : mv === 'i' ? 'uTun' : fx === 'v' ? 'textureLod(tFaixa,faixa(vec2(aS.x,clamp(aS.y,-.96,.96))),0.).r' : '1.'};
  vec3 L=uFoco.xyz-pW; float d=max(length(L),1.); float q=max(0.,1.-d*d/900.);
- vAmbL=(mix(uChao,uCeu,nW.y*.5+.5)+uExtra)*${mv ? 'uEsc' : '1.'}+vec3(1.,.79,.58)*(uFoco.w*.318*q*q*(.25+.75*max(dot(nW,L/d),0.))/d); ${fx ? 'vS=aS;' : ''}${fx === 'p' ? 'vAmbL=mix(vec3(dot(vAmbL,vec3(.3,.5,.2))),vAmbL,.45);' : ''} }`);
-    const N = flat ? 'vec3 nV=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));vec3 nP=(vec4(nV,0.)*viewMatrix).xyz;' : '';
+ float nv=max(dot(nW,vW),0.); vec2 f=dfg(${R},nv); vec3 ce=cubo(reflect(-vW,nW));
+ vAmbL=(cubo(nW)+ce*(f.x*${(met / Math.max(.05, 1 - met)).toFixed(3)}))*${mv ? 'uEsc' : '1.'}+vec3(1.,.79,.58)*(uFoco.w*.318*q*q*(.25+.75*max(dot(nW,L/d),0.))/d);
+ vEsp=ce*(f.x*${(.04 * (1 - met)).toFixed(4)}+f.y)*${mv ? 'uEsc' : '1.'}; ${fx ? 'vS=aS;' : ''} }`);
+    const N = flat ? 'vec3 nV=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));vec3 nP=(vec4(nV,0.)*viewMatrix).xyz;' : '', dc = 'diffuseColor.rgb*' + (1 - met).toFixed(3);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vSolL,vAmbL;${br || flat ? 'uniform vec3 uCeu,uChao,uSol,uSolC;uniform float uEsc,uVis;' : ''}${fx === 'p' ? 'varying vec2 vS;uniform sampler2D tFaixa;' + FAIXA : ''}`).replace('#include <normal_fragment_begin>', '').replace('#include <normal_fragment_maps>', '').replace('#include <lights_lambert_fragment>', '').replace('#include <lights_fragment_begin>', '').replace('#include <lights_fragment_maps>', `${N}reflectedLight.directDiffuse+=diffuseColor.rgb*${flat ? 'uSolC*max(dot(nP,uSol),0.)' : 'vSolL'}${fx === 'p' ? '*texture2D(tFaixa,faixa(vS)).r' : ''};reflectedLight.indirectDiffuse+=diffuseColor.rgb*vAmbL;${br ? `
-{ ${flat ? 'vec3 nB=nV;' : `vec3 nB=normalize(vNormal);${m.side === T.DoubleSide ? 'if(!gl_FrontFacing)nB=-nB;' : ''}`} vec3 vB=normalize(vViewPosition); float fr=1.-clamp(dot(nB,vB),0.,1.); fr*=fr; fr*=fr; vec3 rB=(vec4(reflect(-vB,nB),0.)*viewMatrix).xyz; vec3 eB=mix(uChao*.7,uCeu*1.5,smoothstep(-.2,.3,rB.y))*${mv ? 'uEsc' : '1.'};
- float sB=max(dot(rB,uSol),0.); sB*=sB; sB*=sB; sB*=sB; sB*=sB; reflectedLight.directSpecular+=(eB*(.05+.5*fr)+uSolC*sB*${mv === 'c' ? 'uVis*' : ''}.9)*${br.toFixed(2)}; totalEmissiveRadiance+=reflectedLight.directSpecular; }` : ''}`).replace('#include <lights_fragment_end>', '');
+varying vec3 vSolL,vAmbL,vEsp;${br || flat ? 'uniform vec3 uSol,uSolC;uniform float uEsc,uVis,uTun;' + CUBO + DFG : ''}${fx === 'p' ? 'varying vec2 vS;uniform sampler2D tFaixa;' + FAIXA : ''}`).replace('#include <normal_fragment_begin>', '').replace('#include <normal_fragment_maps>', '').replace('#include <lights_lambert_fragment>', '').replace('#include <lights_fragment_begin>', '').replace('#include <lights_fragment_maps>', `${N}vec3 dC=${dc};reflectedLight.directDiffuse+=dC*${flat ? 'uSolC*max(dot(nP,uSol),0.)' : 'vSolL'}${fx === 'p' ? '*texture2D(tFaixa,faixa(vS)).r' : ''};reflectedLight.indirectDiffuse+=dC*vAmbL;${br ? `
+{ ${flat ? 'vec3 nB=nV;' : `vec3 nB=normalize(vNormal);${dois ? 'if(!gl_FrontFacing)nB=-nB;' : ''}`} vec3 vB=normalize(vViewPosition),nW=(vec4(nB,0.)*viewMatrix).xyz,vW=(vec4(vB,0.)*viewMatrix).xyz; float nv=clamp(dot(nB,vB),0.,1.); vec3 F0=mix(vec3(.04),diffuseColor.rgb,${ME}); vec2 f=dfg(${R},nv);
+ vec3 hW=normalize(vW+uSol); float nh=max(dot(nW,hW),0.),vh=max(dot(vW,hW),0.),a2=${Math.max(.0016, rug ** 4).toFixed(5)},dd=nh*nh*(a2-1.)+1.;
+ totalEmissiveRadiance+=cubo(reflect(-vW,nW))*(${mv ? 'uEsc' : '1.'}*(F0*f.x+f.y))+uSolC*${mv === 'c' ? 'uVis*' : mv === 'i' ? 'uTun*' : ''}(F0+(1.-F0)*exp2(-8.656*vh))*min(6.,max(dot(nW,uSol),0.)*.955*a2/(dd*dd)*.25/(vh*vh*${(rug + .5).toFixed(3)}+.001)); }` : 'totalEmissiveRadiance+=vEsp;'}`).replace('#include <lights_fragment_end>', '');
   } };
 }
 // A luz do sol nas tábuas fica guardada numa fita comprida, dobrada em colunas de 256 m.
 export const FAIXA = '\nvec2 faixa(vec2 s){float c=floor(s.x/256.);return vec2((c+.5+clamp(s.y,-1.,1.)*.44)*.0625,s.x/256.-c);}\n';
-export const padrao = (o, faixa = '') => { if (!PERFIL.leve) return liga(new T.MeshStandardMaterial(o)); const { roughness = 1, metalness = 0, normalMap, ...q } = o, m = new T.MeshLambertMaterial(q); m.userData.brilho = roughness < .45 ? Math.min(1, 1.1 - roughness + metalness * .4) : 0; m.userData.movel = PERFIL.movel; m.userData.faixa = faixa; return liga(m); };
+export const padrao = (o, faixa = '') => { if (!PERFIL.leve) return liga(new T.MeshStandardMaterial(o)); const { roughness = 1, metalness = 0, normalMap, ...q } = o, m = new T.MeshLambertMaterial(q); m.userData.rug = roughness; m.userData.met = metalness; m.userData.movel = PERFIL.movel; m.userData.faixa = faixa; return liga(m); };
 // material de modelo pronto (foto do Poly Haven) na versão barata
-export const simples = m => { if (m.isMeshLambertMaterial) return m; const n = new T.MeshLambertMaterial({ map: m.map, color: m.color, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, depthWrite: m.depthWrite, vertexColors: m.vertexColors, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity }); n.name = m.name; n.userData.movel = ''; return n; };
+export const simples = m => { if (m.isMeshLambertMaterial) return m; const n = new T.MeshLambertMaterial({ map: m.map, color: m.color, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, depthWrite: m.depthWrite, vertexColors: m.vertexColors, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity }); n.name = m.name; n.userData.movel = ''; n.userData.rug = Math.max(.5, m.roughness ?? .8); return n; };
 
 // O chão no modo leve: cor e luz já gravadas vistas de cima + uma foto de perto para o detalhe.
 // modo 0 = lê a luz gravada; 1 = serra do horizonte; 2 = pedra solta com luz na hora
 export function matChaoLeve({ mapa, rocha, escala = 7, tom = '#fff', corte = [.62, .82], mundo }, longe = 0) {
   const m = new T.MeshBasicMaterial({ map: mapa, color: tom }); m.userData.proprio = 1; m.defines = { NEV_V: 1 }; const u = { tRoc: { value: rocha || mapa } };
   return liga(m, s => { Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW,vNo,vMed,vSolL,vAmbL;varying float vPerto,vFo;uniform vec3 uCeu,uChao,uSol,uSolC;uniform vec4 uFoco;uniform sampler2D map;').replace('#include <uv_vertex>', `vW=(modelMatrix*vec4(position,1.)).xyz;vNo=normal;vMapUv=vW.xz*${(1 / escala).toFixed(5)};vec3 me=textureLod(map,vec2(.5),12.).rgb;vMed=1./max(me*me*2.,vec3(.02));`).replace('#include <fog_vertex>', `#include <fog_vertex>
-vPerto=exp(-length(mvPosition.xyz)*.017);{vec3 n=normalize(normal);vSolL=uSolC*max(dot(n,uSol),0.);vAmbL=mix(uChao,uCeu,n.y*.5+.5);vec3 L=uFoco.xyz-vW;float d=max(length(L),1.),q=max(0.,1.-d*d/900.);vFo=uFoco.w*.318*q*q*max(dot(n,L/d),0.)/d;}`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW,vNo,vMed,vSolL,vAmbL;varying float vPerto,vFo;uniform vec3 uCeu,uChao,uSol,uSolC;uniform vec4 uFoco;uniform sampler2D map;' + CUBO).replace('#include <uv_vertex>', `vW=(modelMatrix*vec4(position,1.)).xyz;vNo=normal;vMapUv=vW.xz*${(1 / escala).toFixed(5)};vec3 me=textureLod(map,vec2(.5),12.).rgb;vMed=1./max(me*me*2.,vec3(.02));`).replace('#include <fog_vertex>', `#include <fog_vertex>
+vPerto=exp(-length(mvPosition.xyz)*.017);{vec3 n=normalize(normal);vSolL=uSolC*max(dot(n,uSol),0.);vAmbL=mix(uChao,uCeu,n.y*.5+.5)+cubo(n);vec3 L=uFoco.xyz-vW;float d=max(length(L),1.),q=max(0.,1.-d*d/900.);vFo=uFoco.w*.318*q*q*max(dot(n,L/d),0.)/d;}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW,vNo,vMed,vSolL,vAmbL;varying float vPerto,vFo;uniform sampler2D tRoc,tAssado;uniform vec4 uRegB;').replace('#include <map_fragment>', `
 vec3 nG=normalize(vNo); vec3 cA=texture2D(map,vMapUv${longe === 1 ? '*.16' : ''}).rgb;cA*=cA*2.; float ing=1.-nG.y; float pe=smoothstep(${(1 - corte[1]).toFixed(3)},${(1 - corte[0]).toFixed(3)},ing+(cA.g-.35)*.22);
 ${longe ? `vec3 c=diffuseColor.rgb*cA*(vSolL+vAmbL);float vis=1.;${mundo === 'vale' ? 'c*=vec3(.95,.98,.78);' : ''}` : 'vec4 as=texture2D(tAssado,(vW.xz-uRegB.xy)*uRegB.zw); vec3 c=as.rgb*as.rgb*2.*mix(vec3(1.),clamp(cA*vMed,0.,2.2),vPerto*.85); float vis=as.a;'}
@@ -95,7 +105,7 @@ export function matTerreno({ assa, mapa, normal, rocha, rochaN, tinta, x0, z0, l
   return liga(m, s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;varying vec3 vNo;').replace('#include <uv_vertex>', 'vW=(modelMatrix*vec4(position,1.)).xyz;vNo=normal;vec2 uvT=vW.xz*' + (1 / escala).toFixed(5) + ';\n#ifdef USE_MAP\nvMapUv=uvT;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv=uvT;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + CAB + 'varying vec3 vW;varying vec3 vNo;uniform sampler2D tRoc,tTinta;uniform vec4 uReg;uniform vec2 uCorte;float aoV=1.;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + CAB + 'varying vec3 vW;varying vec3 vNo;uniform sampler2D tRoc,tTinta;uniform vec4 uReg;uniform vec2 uCorte;float aoV=1.;' + (assa ? CUBO : ''))
       .replace('#include <map_fragment>', `
 vec3 nG=normalize(vNo); vec4 ti=texture2D(tTinta,(vW.xz-uReg.xy)*uReg.zw);
 vec3 cA=texture2D(map,vMapUv).rgb, cB=texture2D(map,vMapUv.yx*.137+.3).rgb; float perto=exp(-length(vW-uCam)*.022);
@@ -106,7 +116,8 @@ ${mundo === 'vale' ? 'cc=mix(vec3(dot(cc,vec3(.35,.5,.15))),cc,.80); cc=mix(cc,c
 ${mundo === 'praia' ? 'float mo=smoothstep(1.1,-.1,vW.y); cc*=mix(vec3(1.),vec3(.62,.6,.56),mo); cc=mix(cc,cc*vec3(.55,.85,.9),smoothstep(-.5,-9.,vW.y)*.5); cc=mix(cc,vec3(.17,.215,.075)*(.35+cA.g*1.25),ti.g);' : ''}
 ${mundo === 'neve' ? 'cc=mix(cc,vec3(dot(cc,vec3(.33)))*vec3(.96,1.,1.07),.6);' : ''}
 aoV=1.-ti.r*.72; diffuseColor.rgb*=cc*(1.-ti.r*.38);`)
-      .replace('#include <lights_fragment_end>', AMB + (mundo === 'neve' ? 'totalEmissiveRadiance+=pow(max(0.,texture2D(normalMap,vMapUv*3.1).r-.62),2.)*perto*2.*uSolC;' : '') + (mundo === 'praia' ? 'if(vW.y<-1.){vec2 q=vW.xz*.55;float c=0.;vec2 p=q;for(int i=0;i<3;i++){p+=vec2(sin(p.y*1.7+uT*.9),cos(p.x*1.6-uT*.8))*.6;c+=abs(sin(p.x)*cos(p.y));}c=pow(clamp(1.-c*.52,0.,1.),3.);reflectedLight.directDiffuse+=diffuseColor.rgb*c*2.2*uSolC;}' : ''));
+      
+      .replace('#include <lights_fragment_end>', (assa ? AMB.replace('*aoV;', '*aoV+cubo(nW)*diffuseColor.rgb;') : AMB) + (mundo === 'neve' ? 'totalEmissiveRadiance+=pow(max(0.,texture2D(normalMap,vMapUv*3.1).r-.62),2.)*perto*2.*uSolC;' : '') + (mundo === 'praia' ? 'if(vW.y<-1.){vec2 q=vW.xz*.55;float c=0.;vec2 p=q;for(int i=0;i<3;i++){p+=vec2(sin(p.y*1.7+uT*.9),cos(p.x*1.6-uT*.8))*.6;c+=abs(sin(p.x)*cos(p.y));}c=pow(clamp(1.-c*.52,0.,1.),3.);reflectedLight.directDiffuse+=diffuseColor.rgb*c*2.2*uSolC;}' : ''));
     if (assa) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nfloat visA=clamp(directLight.color.g/max(directionalLights[0].color.g,1e-4),0.,1.);').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(sqrt(clamp(outgoingLight*.5,0.,1.)),visA);').replace('#include <fog_fragment>', '').replace('#include <premultiplied_alpha_fragment>', '');
   });
 }

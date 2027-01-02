@@ -1,5 +1,13 @@
 # Registro de alterações
 
+## 02/01/2027: Voa Carrinho v2.2, retorno do teste na TV (Claude)
+O Jacson testou a v2.1 na TV: mais leve e melhor de jogar, mas o gráfico ficou bem mais feio e a buzina com o braço não funcionou. Um amiguinho vai jogar junto.
+- **Gráfico:** faltava no modo leve a luz que vem da foto do céu (o modo cheio a soma em tudo). Agora ela é resumida em 6 cores ao montar a pista e entra no chão, árvores, pista e carrinho, sem pesar: mesmo tempo por quadro no teste. Nitidez não cai mais abaixo de 78% mirando 60 quadros, nem de 66% mirando 30, salvo aparelho muito fraco.
+- **Buzina:** só funcionava se a outra mão também aparecesse. Agora basta um braço para cima. Som bem mais alto, a música abaixa um instante e a palavra aparece na tela.
+- **Menina ou menino:** escolha no começo e no fim de cada pista, no controle ou inclinando o corpo. Nomes opcionais, guardados só na TV. Quem levanta os braços é quem joga; durante a corrida, quem está do lado não toma a vez.
+- **Aviso de som:** se a TV bloquear o som, o aviso fica na tela até alguém apertar OK.
+- **Testado pela IA em navegador:** 17 testes, 12 pistas até o fim, celular, notebook e dois juntos. **Falta ver na TV LG.**
+
 ## 02/01/2027: Voa Carrinho v2.1, bem mais leve na TV (Claude)
 Pedido do Jacson: achou o jogo legal, mas pesado na TV; quer muito mais leve sem piorar muito o visual, podendo mudar a estrutura, aproveitando os guias dele.
 - **Modo leve (TV, celular, vídeo integrado):** a luz e a sombra do cenário são calculadas uma vez, com a cortina fechada, e gravadas em imagens; árvores com luz já pintada; só se desenha o que a câmera vê; modelos com menos triângulos (`public/mundo/ml/`). Computador com placa de vídeo forte continua no modo cheio.

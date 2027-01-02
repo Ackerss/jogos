@@ -20,16 +20,20 @@
   <div id="dica" hidden><svg viewBox="0 0 200 200"><g id="boneco" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="17"><path id="b-tronco"/><path id="b-bd"/><path id="b-be"/><circle id="b-cab" r="25" fill="#ffc21f" stroke="none"/></g></svg><b id="dica-txt"></b></div>
   <div id="grande" aria-live="polite"></div>
   <div id="aviso" hidden></div>
+  <div id="semsom" hidden><svg viewBox="0 0 32 32"><path d="M4 12v8h5l7 6V6l-7 6z" fill="currentColor"/><path d="M20.5 12.5l7 7M27.5 12.5l-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><b>Aperte OK no controle para ligar o som</b></div>
   <div id="medidor" hidden></div>
 
   <section id="titulo">
     <div class="lado">
       <h1><span>Voa</span><span>Carrinho</span></h1>
       <p id="t-linha">A montanha-russa que você dirige com o corpo.</p>
+      <div class="pilotos" role="group" aria-label="Quem vai pilotar?"></div>
+      <form id="nomes" hidden><label>Menina <input id="n-0" maxlength="12" autocomplete="off"></label><label>Menino <input id="n-1" maxlength="12" autocomplete="off"></label><button class="cheio">Pronto</button></form>
       <div class="menu">
         <button id="b-jogar" class="cheio">Jogar</button>
         <button id="b-camera">Usar a câmera deste aparelho</button>
         <button id="b-pilotos"></button>
+        <button id="b-nomes">Nomes</button>
         <button id="b-musica"></button>
         <button id="b-tudo"></button>
       </div>
@@ -58,6 +62,7 @@
       <h2 id="f-titulo"></h2>
       <div class="linha"><span><svg viewBox="0 0 32 32"><use href="#i-estrela"/></svg><b id="f-estrelas">0</b></span><span class="figuras" id="f-figuras"><i></i><i></i><i></i></span></div>
       <div class="prox"><div class="anel mini" id="f-gesto" hidden><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle id="anel2" cx="60" cy="60" r="52"/></svg><svg class="pe" viewBox="0 0 200 200"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="17"><path d="M100 92V150M100 100L64 74L58 28M100 100L136 74L142 28"/><circle cx="100" cy="60" r="25" fill="#ffc21f" stroke="none"/></g></svg></div><p id="f-prox"></p></div>
+      <div class="pilotos" role="group" aria-label="Quem vai agora?"></div>
       <div class="menu"><button id="b-prox" class="cheio">Próxima pista</button><button id="b-denovo">De novo</button><button id="b-inicio">Início</button></div>
     </div>
   </section>
