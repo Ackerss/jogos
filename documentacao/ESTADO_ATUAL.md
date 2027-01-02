@@ -12,6 +12,8 @@
 
 **Estoura Bolhas v1 (02/01/2027):** `bolhas/`, dentro de **Jogos com Câmera**. As mãos da criança viram luvas gigantes na TV e estouram bolhas com bichos, estrelas e meleca; 1 ou 2 crianças (a segunda entra levantando a mão). 5 fases, chefe no fim de cada uma, narrador e músicas próprios. Câmera = celular (QR) ou notebook; começa sozinho. Testado só em navegador com câmera simulada; falta TV LG, celular e criança de verdade. Detalhes em `jogo-bolhas/README.md`.
 
+**Goleiro Maluco v1 (02/01/2027):** `goleiro/`, dentro de **Jogos com Câmera**. Bolas, tortas, galinhas e outras coisas voam na direção da tela e a criança defende com as mãos; o que passa suja o vidro e ela limpa com a luva. 1 goleiro, 2 juntos ou um de cada vez; 5 campos, chuva de coisas e bola gigante no fim. Câmera = celular (QR) ou notebook; começa sozinho; não tem como perder. Testado só em navegador com câmera simulada; falta TV LG, celular e criança de verdade. Detalhes em `jogo-goleiro/README.md`.
+
 **Voa Carrinho v2.3 (02/01/2027)** com buzina dupla, desafios opcionais, som ambiente, fala espaçada e modo TV a 30 FPS como alvo. `carrinho/?v=23`, montanha-russa pilotada com o corpo (câmera do celular ou do notebook). Quem não vira na curva bate, com graça, e continua. Na TV usa o modo leve (luz gravada antes da largada). Detalhes em `jogo-carrinho/README.md`. Falta o teste na TV LG com criança.
 
 Nome da plataforma: **ACKER PLAY — Jogos em Família (TV & Celular)**.
